@@ -1,0 +1,107 @@
+/* 石墨 Graphite —— 冷静、精密、紧凑。
+ * 适用：SaaS 工作台、项目管理、开发者工具、AI 产品的操作界面。默认暗色、紧凑密度，支持亮色。
+ * 签名：发丝线代替阴影，表面只靠明度分层；主按钮反白；强调色只点在选中和焦点上；键帽提示随处可见。
+ * 改品牌色只改 --brand-h（色相 0–360）。 */
+[data-dir="graphite"] {
+  --brand-h: 277;
+
+  /* 1 底与面：暗色下"越高越亮"，每层只差一点点明度 */
+  --bg:        light-dark(oklch(0.985 0.002 270), oklch(0.145 0.006 270));
+  --bg-sunken: light-dark(oklch(0.962 0.003 270), oklch(0.118 0.006 270));
+  --surface:   light-dark(oklch(1 0 0),           oklch(0.178 0.007 270));
+  --surface-2: light-dark(oklch(0.975 0.003 270), oklch(0.205 0.008 270));
+  --overlay:   light-dark(oklch(1 0 0),           oklch(0.215 0.009 270));
+
+  /* 2 字与线 */
+  --text:   light-dark(oklch(0.2 0.008 270),  oklch(0.955 0.003 270));
+  --text-2: light-dark(oklch(0.45 0.01 270),  oklch(0.72 0.008 270));
+  --text-3: light-dark(oklch(0.54 0.01 270),  oklch(0.61 0.01 270));
+  --line:   light-dark(oklch(0.2 0.01 270 / .08), oklch(1 0 0 / .07));
+  --line-2: light-dark(oklch(0.2 0.01 270 / .14), oklch(1 0 0 / .12));
+  --fill:   light-dark(oklch(0.2 0.01 270 / .03), oklch(1 0 0 / .035));
+  --fill-2: light-dark(oklch(0.2 0.01 270 / .06), oklch(1 0 0 / .065));
+  --fill-3: light-dark(oklch(0.2 0.01 270 / .1),  oklch(1 0 0 / .11));
+
+  /* 3 强调与语义：强调色不做按钮底色，只用于选中、焦点、链接 */
+  --brand:      light-dark(oklch(0.52 0.2 var(--brand-h)),  oklch(0.7 0.16 var(--brand-h)));
+  --brand-fg:   light-dark(oklch(0.99 0 0),                 oklch(0.16 0.03 var(--brand-h)));
+  --brand-text: light-dark(oklch(0.46 0.19 var(--brand-h)), oklch(0.79 0.12 var(--brand-h)));
+  --ok: oklch(0.7 0.15 155); --warn: oklch(0.8 0.14 80); --danger: oklch(0.58 0.2 22); --info: oklch(0.68 0.13 235);
+  --focus: var(--brand);
+  --on: var(--brand); --on-fg: var(--brand-fg);
+  --inverse:    light-dark(oklch(0.2 0.008 270), oklch(0.955 0.003 270));
+  --inverse-fg: light-dark(oklch(0.985 0 0),     oklch(0.16 0.006 270));
+
+  /* 4 图表 */
+  --chart-1: var(--brand);
+  --chart-2: oklch(0.76 0.11 190);
+  --chart-3: oklch(0.81 0.13 80);
+  --chart-4: oklch(0.7 0.16 10);
+  --chart-5: oklch(0.76 0.14 150);
+  --chart-6: oklch(0.76 0.1 235);
+
+  /* 5 形：小圆角，越小越"工具" */
+  --r-xs: 3px; --r-s: 5px; --r-m: 6px; --r-l: 10px; --r-xl: 14px; --r-ctl: 6px;
+
+  /* 6 字 */
+  --font-ui: "Geist", var(--cjk-sans);
+  --font-display: "Geist", var(--cjk-sans);
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, var(--cjk-sans);
+  --display-weight: 500; --display-tracking: -0.045em;
+  --heading-weight: 600; --heading-tracking: -0.02em;
+  --icon-stroke: 1.5;
+
+  /* 7 层级：静止的面只有发丝环和顶部受光边，浮层才有影子 */
+  --hairline: light-dark(oklch(0.2 0.01 270 / .1), oklch(1 0 0 / .08));
+  --edge: light-dark(oklch(1 0 0 / 0),         oklch(1 0 0 / .05));
+  --sh-2: light-dark(oklch(0.2 0.02 270 / .1),  oklch(0 0 0 / .5));
+  --sh-3: light-dark(oklch(0.2 0.02 270 / .16), oklch(0 0 0 / .65));
+  --shadow-1: 0 0 0 1px var(--hairline), inset 0 1px 0 var(--edge);
+  --shadow-2: 0 0 0 1px var(--hairline), inset 0 1px 0 var(--edge), 0 4px 12px -2px var(--sh-2), 0 16px 40px -8px var(--sh-2);
+  --shadow-3: 0 0 0 1px var(--hairline), inset 0 1px 0 var(--edge), 0 8px 24px -4px var(--sh-2), 0 32px 80px -16px var(--sh-3);
+
+  /* 8 控件材质：平，但有一条受光边 */
+  --ctl-bg:       light-dark(oklch(1 0 0),           oklch(0.225 0.009 270));
+  --ctl-bg-hover: light-dark(oklch(0.968 0.003 270), oklch(0.26 0.01 270));
+  --ctl-shadow: 0 0 0 1px light-dark(oklch(0.2 0.01 270 / .14), oklch(1 0 0 / .09)), inset 0 1px 0 light-dark(oklch(1 0 0 / 0), oklch(1 0 0 / .05)), 0 1px 1px light-dark(oklch(0.2 0.01 270 / .05), oklch(0 0 0 / .3));
+  --ctl-shadow-active: 0 0 0 1px light-dark(oklch(0.2 0.01 270 / .18), oklch(1 0 0 / .09)), inset 0 1px 1px light-dark(oklch(0.2 0.01 270 / .1), oklch(0 0 0 / .35));
+  --primary-bg: light-dark(oklch(0.2 0.008 270), oklch(0.955 0.003 270));          /* 反白：暗色下白按钮，亮色下墨按钮 */
+  --primary-fg: light-dark(oklch(0.985 0 0),     oklch(0.16 0.006 270));
+  --solid-hover-l: .05;
+  --solid-sheen: none;
+  --input-bg: light-dark(oklch(1 0 0), oklch(0.155 0.006 270));
+  --input-shadow:       0 0 0 1px light-dark(oklch(0.2 0.01 270 / .14), oklch(1 0 0 / .1));
+  --input-shadow-hover: 0 0 0 1px light-dark(oklch(0.2 0.01 270 / .26), oklch(1 0 0 / .2));
+  --input-shadow-focus: 0 0 0 1px var(--brand), 0 0 0 3px color-mix(in oklch, var(--brand) 28%, transparent);
+  --press: scale(.98);
+
+  /* 9 壳与环境：壳透明，让顶部那一点环境光透出来 */
+  --shell-bg: transparent; --sheet-inset: 8px;
+  --chrome-bg: color-mix(in oklch, var(--surface) 82%, transparent); --chrome-filter: blur(12px);
+  --scrim: light-dark(oklch(0.2 0.01 270 / .28), oklch(0 0 0 / .6)); --scrim-filter: blur(2px);
+  --ambient: radial-gradient(ellipse 70% 46% at 50% -18%, light-dark(oklch(0.52 0.2 var(--brand-h) / .07), oklch(0.7 0.16 var(--brand-h) / .16)), transparent);
+
+  /* 组件级微调 */
+  --nav-on-bg: var(--fill-2); --nav-on-shadow: none;
+  --seg-on-bg: light-dark(oklch(1 0 0), oklch(0.27 0.01 270));
+  --seg-on-shadow: 0 0 0 1px var(--hairline), 0 1px 2px light-dark(oklch(0.2 0.01 270 / .08), oklch(0 0 0 / .3));
+  --table-head-bg: transparent;
+  --r-composer: 14px; --r-bulk: 10px; --r-nav: 12px;
+
+  /* 10 动效性格 —— 精密：像仪器读数，从左到右一格一格裁出来，不淡入 */
+  --m-shift: 0px; --m-scale: 1; --m-filter: none; --m-clip: inset(-40px 100% -40px -40px); --m-fade: 1;
+  --m-curve: steps(6, end); --m-time: .8; --m-gap: 24ms; --m-pause: 0ms;
+}
+
+/* 没写 data-theme 时本色是暗色；没写 data-density 时本色是紧凑 */
+[data-dir="graphite"]:not([data-theme]) { color-scheme: dark; }
+[data-dir="graphite"]:not([data-density]) {
+  --ctl-h-s: 24px; --ctl-h: 28px; --ctl-h-l: 36px; --ctl-px: 10px; --row-h: 38px; --fs-base: var(--fs-sm);
+}
+
+/* 签名：实心按钮很平，只有一条受光边；悬停时向背景色靠拢（白的变暗、墨的变亮） */
+[data-dir="graphite"] :is(.btn-primary, .btn-danger) {
+  --_shadow: inset 0 1px 0 oklch(1 0 0 / .14), inset 0 -1px 0 oklch(0 0 0 / .08), 0 1px 2px oklch(0 0 0 / .22);
+  --_shadow-active: inset 0 1px 2px oklch(0 0 0 / .3);
+}
+[data-dir="graphite"] .btn-primary { --_bg-hover: color-mix(in oklch, var(--_tone) 88%, var(--bg)); }

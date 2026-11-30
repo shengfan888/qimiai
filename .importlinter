@@ -1,0 +1,434 @@
+[importlinter]
+root_package = fde
+
+[importlinter:contract:identity_ownership]
+name = identity accesses other domains only through services
+type = forbidden
+source_modules = fde.identity
+forbidden_modules =
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:access_ownership]
+name = access accesses other domains only through services
+type = forbidden
+source_modules = fde.access
+forbidden_modules =
+    fde.identity.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:audit_ownership]
+name = audit accesses other domains only through services
+type = forbidden
+source_modules = fde.audit
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:notifications_ownership]
+name = notifications accesses other domains only through services
+type = forbidden
+source_modules = fde.notifications
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:processing_ownership]
+name = processing accesses other domains only through services
+type = forbidden
+source_modules = fde.processing
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:projects_ownership]
+name = projects accesses other domains only through services
+type = forbidden
+source_modules = fde.projects
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:requirements_ownership]
+name = requirements accesses other domains only through services
+type = forbidden
+source_modules = fde.requirements
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:delivery_ownership]
+name = delivery accesses other domains only through services
+type = forbidden
+source_modules = fde.delivery
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:conversations_ownership]
+name = conversations accesses other domains only through services
+type = forbidden
+source_modules = fde.conversations
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:assets_ownership]
+name = assets accesses other domains only through services
+type = forbidden
+source_modules = fde.assets
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:sync_ownership]
+name = sync accesses other domains only through services
+type = forbidden
+source_modules = fde.sync
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:capture_ownership]
+name = capture accesses other domains only through services
+type = forbidden
+source_modules = fde.capture
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:inbox_ownership]
+name = inbox accesses other domains only through services
+type = forbidden
+source_modules = fde.inbox
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:ingestion_ownership]
+name = ingestion accesses other domains only through services
+type = forbidden
+source_modules = fde.ingestion
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:search_ownership]
+name = search accesses other domains only through services
+type = forbidden
+source_modules = fde.search
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:execution_ownership]
+name = execution accesses other domains only through services
+type = forbidden
+source_modules = fde.execution
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.model_gateway.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:model_gateway_ownership]
+name = model_gateway accesses other domains only through services
+type = forbidden
+source_modules = fde.model_gateway
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.plugins.models
+allow_indirect_imports = True
+
+[importlinter:contract:plugins_ownership]
+name = plugins accesses other domains only through services
+type = forbidden
+source_modules = fde.plugins
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+allow_indirect_imports = True

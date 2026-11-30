@@ -1,0 +1,69 @@
+name: Backend contracts and integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Install locked toolchain
+        run: |
+          python3 -m pip install uv==0.12.9
+          uv sync --frozen --python 3.12
+      - name: Start isolated dependencies
+        run: |
+          docker compose -f infra/compose.yaml up -d --build db storage
+          uv run python tools/wait_services.py
+          uv run python tools/bootstrap.py storage
+          uv run alembic upgrade head
+      - name: Check boundaries and contracts
+        run: make check
+      - name: Check migrations and important integration paths
+        run: |
+          uv run alembic check
+          uv run pytest
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.14.0'
+      - name: Generate and verify TypeScript contract
+        working-directory: contracts/typescript
+        run: |
+          npm ci --ignore-scripts
+          npm run generate
+          npm run check
+          git diff --exit-code -- schema.d.ts
+      - name: Check generated response fields
+        run: uv run python tools/export_contracts.py --check --check-typescript
+      - name: Prepare real browser dependencies
+        run: |
+          docker compose -f infra/compose.yaml --profile identity up -d identity
+          uv run python tools/wait_services.py --identity
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - name: Check business workflow, upload recovery and session isolation
+        env:
+          FDE_E2E_BROWSER_CHANNEL: chromium
+        run: uv run python tools/frontend/check-ui.py
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.14.0'
+      - name: Build separate internal and customer applications
+        run: |
+          npm ci --ignore-scripts
+          npm run check:boundaries
+          npm run build
+  mac-core:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Compile generated API and core safety scenarios
+        working-directory: apps/mac
+        run: zsh Scripts/test.sh

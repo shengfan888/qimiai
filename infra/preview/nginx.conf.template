@@ -1,0 +1,108 @@
+server {
+    listen 80;
+    listen [::]:80;
+    server_name __INTERNAL_HOST__ __PORTAL_HOST__ __FILES_HOST__;
+    access_log off;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name __INTERNAL_HOST__;
+    access_log off;
+    ssl_certificate /etc/letsencrypt/live/fde-preview/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/fde-preview/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    # Structured local conversation snapshots have an 8 MiB route limit;
+    # the API retains its smaller default for every other JSON operation.
+    client_max_body_size 8m;
+    root /opt/fde-workbench/current/dist/web;
+    index index.html;
+
+    location /v1/ {
+        proxy_pass http://127.0.0.1:31800;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_read_timeout 1h;
+        add_header Cache-Control "no-store" always;
+    }
+    # Keep the identity administration interface off the public ingress.
+    location ~ ^/identity/(realms/fde/|resources/) {
+        proxy_pass http://127.0.0.1:31880;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Port 443;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Connection "";
+    }
+    location /identity/ { return 404; }
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy same-origin always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'self' https://__FILES_HOST__; object-src 'none'; frame-ancestors 'none'; base-uri 'none'" always;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name __PORTAL_HOST__;
+    access_log off;
+    ssl_certificate /etc/letsencrypt/live/fde-preview/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/fde-preview/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    client_max_body_size 4m;
+    root /opt/fde-workbench/current/dist/portal;
+    index index.html;
+
+    location /v1/ {
+        proxy_pass http://127.0.0.1:31800;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_read_timeout 1h;
+        add_header Cache-Control "no-store" always;
+    }
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy same-origin always;
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'self' https://__FILES_HOST__; object-src 'none'; frame-ancestors 'none'; base-uri 'none'" always;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name __FILES_HOST__;
+    access_log off;
+    ssl_certificate /etc/letsencrypt/live/fde-preview/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/fde-preview/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    client_max_body_size 64m;
+    location / {
+        proxy_pass http://127.0.0.1:31900;
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_read_timeout 10m;
+    }
+}

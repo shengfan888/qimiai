@@ -1,0 +1,27 @@
+{
+  "realm": "fde",
+  "enabled": true,
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "loginWithEmailAllowed": true,
+  "sslRequired": "none",
+  "groups": [{"name": "fde-internal"}],
+  "clients": [{
+    "clientId": "fde-workbench", "enabled": true, "publicClient": true,
+    "standardFlowEnabled": true, "directAccessGrantsEnabled": false,
+    "redirectUris": ["http://localhost:8000/v1/auth/callback", "http://localhost:8001/v1/auth/callback"],
+    "webOrigins": ["http://localhost:5173", "http://localhost:5174"],
+    "attributes": {"pkce.code.challenge.method": "S256"},
+    "protocolMappers": [{"name": "groups", "protocol": "openid-connect",
+      "protocolMapper": "oidc-group-membership-mapper", "consentRequired": false,
+      "config": {"claim.name": "groups", "full.path": "false", "id.token.claim": "true", "access.token.claim": "true"}}]
+  }],
+  "users": [
+    {"username": "internal", "email": "internal@fde.test", "firstName": "Internal", "lastName": "Member", "enabled": true,
+      "emailVerified": true, "groups": ["fde-internal"],
+      "credentials": [{"type": "password", "value": "fde-local-internal-only", "temporary": false}]},
+    {"username": "customer", "email": "customer@fde.test", "firstName": "Customer", "lastName": "Member", "enabled": true,
+      "emailVerified": true,
+      "credentials": [{"type": "password", "value": "fde-local-customer-only", "temporary": false}]}
+  ]
+}

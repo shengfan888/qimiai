@@ -1,0 +1,37 @@
+.desktop-account {
+  margin-top: auto;
+  padding: var(--sp-4);
+}
+.desktop-material-row {
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+.desktop-material-row .list-title,
+.desktop-material-row .list-desc {
+  display: block;
+}
+.desktop-material-row:hover {
+  background: var(--fill-2);
+}
+.desktop-material-row:active {
+  transform: translateY(1px);
+}
+.desktop-material-row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: var(--sp-1);
+}
+.desktop-shell .sheet {
+  min-width: 0;
+}
+.desktop-shell[data-agent="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.desktop-shell .topbar {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--topbar-h);
+  padding-block: var(--sp-3);
+}

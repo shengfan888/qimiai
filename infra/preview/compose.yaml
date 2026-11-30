@@ -1,0 +1,147 @@
+name: fde-preview
+
+x-application: &application
+  image: ${FDE_APP_IMAGE:?fixed application image required}
+  platform: linux/amd64
+  restart: unless-stopped
+  env_file: ${FDE_SECRET_DIRECTORY:?}/application.env
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: ["/tmp:size=192m,mode=1777"]
+  volumes:
+    - ${FDE_SECRET_DIRECTORY}/parser-client.json:/run/secrets/fde-parser-client.json:ro
+  networks: [application, parser]
+  logging: &logging
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+  depends_on:
+    db: {condition: service_healthy}
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.1-pg17@sha256:3e8b3adfd27b5707128f60956f62a793c3c9326ea8cfaf0eab7adccb5d700b21
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fde
+      POSTGRES_USER: fde
+      POSTGRES_PASSWORD: ${FDE_DB_PASSWORD:?}
+    command: [postgres, -c, shared_buffers=64MB, -c, max_connections=80]
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./db-init.sql:/docker-entrypoint-initdb.d/10-identity.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U fde -d fde"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    networks: [application]
+    logging: *logging
+
+  storage:
+    image: ${FDE_STORAGE_IMAGE:?fixed storage image required}
+    platform: linux/amd64
+    restart: unless-stopped
+    command: [server, /data, --console-address, ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${FDE_S3_ACCESS_KEY:?}
+      MINIO_ROOT_PASSWORD: ${FDE_S3_SECRET_KEY:?}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${FDE_INTERNAL_ORIGIN},${FDE_PORTAL_ORIGIN}
+      MINIO_BROWSER: "off"
+    volumes: [objects:/data]
+    ports: ["127.0.0.1:31900:9000"]
+    mem_limit: 384m
+    networks: [application]
+    logging: *logging
+
+  identity:
+    image: quay.io/keycloak/keycloak:26.4.7@sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007
+    platform: linux/amd64
+    restart: unless-stopped
+    command: [start, --import-realm]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/fde_identity
+      KC_DB_USERNAME: fde
+      KC_DB_PASSWORD: ${FDE_DB_PASSWORD}
+      KC_HTTP_ENABLED: "true"
+      KC_HTTP_RELATIVE_PATH: /identity
+      KC_HOSTNAME: ${FDE_INTERNAL_ORIGIN}/identity
+      KC_HOSTNAME_STRICT: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${FDE_IDP_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${FDE_IDP_ADMIN_PASSWORD}
+      JAVA_OPTS_KC_HEAP: -Xms64m -Xmx256m
+    volumes:
+      - ${FDE_SECRET_DIRECTORY}/realm.json:/opt/keycloak/data/import/fde.json:ro
+    ports: ["127.0.0.1:31880:8080"]
+    depends_on:
+      db: {condition: service_healthy}
+    mem_limit: 640m
+    networks: [application]
+    logging: *logging
+
+  parser:
+    image: ${FDE_BROKER_IMAGE:?fixed broker image required}
+    platform: linux/amd64
+    restart: unless-stopped
+    env_file: ${FDE_SECRET_DIRECTORY}/parser-broker.env
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    stop_grace_period: 25s
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${FDE_PARSER_SPOOL}:/spool
+    networks: [parser]
+    mem_limit: 768m
+    logging: *logging
+
+  migrate:
+    <<: *application
+    restart: "no"
+    command: [alembic, upgrade, head]
+    profiles: [operations]
+    mem_limit: 256m
+
+  api:
+    <<: *application
+    command: [uvicorn, "fde.main:app", --host, 0.0.0.0, --port, "8000", --no-access-log, --proxy-headers, "--forwarded-allow-ips=*"]
+    ports: ["127.0.0.1:31800:8000"]
+    mem_limit: 320m
+
+  dispatcher:
+    <<: *application
+    command: [python, -m, fde.notifications.dispatcher]
+    mem_limit: 128m
+
+  scheduler:
+    <<: *application
+    command: [python, -m, fde.processing.maintenance]
+    mem_limit: 128m
+
+  worker:
+    <<: *application
+    command: [python, -m, fde.processing.worker]
+    mem_limit: 384m
+
+  media-worker:
+    <<: *application
+    command: [python, -m, fde.processing.worker, --queue, media]
+    mem_limit: 384m
+
+  maintenance-worker:
+    <<: *application
+    command: [python, -m, fde.processing.worker, --queue, maintenance]
+    mem_limit: 192m
+
+networks:
+  application: {}
+  parser: {internal: true}
+
+volumes:
+  database: {}
+  objects: {}

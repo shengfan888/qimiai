@@ -1,0 +1,14 @@
+{
+  "webOrigin": "http://localhost:5173",
+  "backendOrigin": "http://127.0.0.1:8000",
+  "development": true,
+  "mainBundleID": "ai.fde.workbench.development",
+  "agentBundleID": "ai.fde.workbench.development.agent",
+  "credentialService": "ai.fde.workbench.synthetic-desktop",
+  "accountID": "01900000-0000-7000-8000-000000000001",
+  "deviceID": "01900000-0000-7000-8000-000000000002",
+  "tokenEnvironment": "FDE_DESKTOP_DEVICE_TOKEN",
+  "tokenExpiresAt": "2030-01-01T00:00:00Z",
+  "developmentStateDirectory": "file:///private/tmp/fde-desktop-private-fixture/state",
+  "allowedObjectHosts": ["127.0.0.1", "localhost"]
+}

@@ -1,0 +1,3 @@
+html, body { margin: 0; height: var(--terminal-height); overflow: hidden; background: var(--terminal-bg); color: var(--terminal-fg); }
+#terminal { height: var(--terminal-height); padding: var(--terminal-pad); box-sizing: border-box; }
+.xterm { height: var(--terminal-height); }
