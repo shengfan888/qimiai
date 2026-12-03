@@ -229,6 +229,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/agent-sessions/{session_id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign Session */
+        post: operations["assign_session_v1_agent_sessions__session_id__assign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/agent-sessions/{session_id}/snapshot": {
         parameters: {
             query?: never;
@@ -2724,6 +2741,195 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/radar/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catalog */
+        get: operations["catalog_v1_radar_catalog_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/radar/clusters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Clusters */
+        get: operations["clusters_v1_radar_clusters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/radar/clusters/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Clusters */
+        post: operations["generate_clusters_v1_radar_clusters_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/radar/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Entries */
+        get: operations["entries_v1_radar_entries_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/radar/entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Entry */
+        get: operations["entry_v1_radar_entries__entry_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Entry */
+        patch: operations["update_entry_v1_radar_entries__entry_id__patch"];
+        trace?: never;
+    };
+    "/v1/radar/entries/{entry_id}/assist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assist */
+        post: operations["assist_v1_radar_entries__entry_id__assist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/radar/entries/{entry_id}/clip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clip */
+        post: operations["clip_v1_radar_entries__entry_id__clip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/radar/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh */
+        post: operations["refresh_v1_radar_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/radar/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Subscriptions */
+        get: operations["subscriptions_v1_radar_subscriptions_get"];
+        put?: never;
+        /** Subscribe */
+        post: operations["subscribe_v1_radar_subscriptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/radar/subscriptions/opml": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Opml */
+        post: operations["import_opml_v1_radar_subscriptions_opml_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/radar/subscriptions/{subscription_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unsubscribe */
+        delete: operations["unsubscribe_v1_radar_subscriptions__subscription_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/releases/{release_id}": {
         parameters: {
             query?: never;
@@ -3463,6 +3669,14 @@ export interface components {
             updated_at: string;
             /** Version Ids */
             version_ids: string[];
+        };
+        /** AgentSessionAssignmentInput */
+        AgentSessionAssignmentInput: {
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id?: string | null;
         };
         /** AgentSessionDetailOutput */
         AgentSessionDetailOutput: {
@@ -5478,6 +5692,78 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** FeedSourceOutput */
+        FeedSourceOutput: {
+            /** Catalog Key */
+            catalog_key: string | null;
+            /** Category */
+            category: string;
+            /**
+             * Consecutive Failures
+             * Format: int64
+             */
+            consecutive_failures: number;
+            /** Description */
+            description: string;
+            /**
+             * Health State
+             * @enum {string}
+             */
+            health_state: "healthy" | "degraded" | "dead";
+            /** Id */
+            id: string;
+            /** Is Top200 */
+            is_top200: boolean;
+            /** Language */
+            language: string;
+            /** Last Error */
+            last_error: string | null;
+            /**
+             * Last Fetched At
+             * Format: date-time
+             */
+            last_fetched_at: string | null;
+            /**
+             * Media Kind
+             * @enum {string}
+             */
+            media_kind: "article" | "podcast" | "video";
+            /** Site Url */
+            site_url: string | null;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** FeedSubscriptionOutput */
+        FeedSubscriptionOutput: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Custom Title */
+            custom_title: string | null;
+            /** Enabled */
+            enabled: boolean;
+            /** Id */
+            id: string;
+            /** Keywords */
+            keywords: string[];
+            /** Project Id */
+            project_id: string | null;
+            /**
+             * Revision
+             * Format: int64
+             */
+            revision: number;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "personal" | "project";
+            source: components["schemas"]["FeedSourceOutput"];
+        };
         /** FixedFileOutput */
         FixedFileOutput: {
             /** Asset Id */
@@ -5820,6 +6106,11 @@ export interface components {
             /** Items */
             items: components["schemas"]["DeviceOutput"][];
         };
+        /** Items[FeedSubscriptionOutput] */
+        Items_FeedSubscriptionOutput_: {
+            /** Items */
+            items: components["schemas"]["FeedSubscriptionOutput"][];
+        };
         /** Items[JobSummaryOutput] */
         Items_JobSummaryOutput_: {
             /** Items */
@@ -5844,6 +6135,11 @@ export interface components {
         Items_ProviderIdentityOutput_: {
             /** Items */
             items: components["schemas"]["ProviderIdentityOutput"][];
+        };
+        /** Items[RadarClusterOutput] */
+        Items_RadarClusterOutput_: {
+            /** Items */
+            items: components["schemas"]["RadarClusterOutput"][];
         };
         /** Items[SemanticHitOutput] */
         Items_SemanticHitOutput_: {
@@ -7056,6 +7352,13 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Page[RadarEntryOutput] */
+        Page_RadarEntryOutput_: {
+            /** Items */
+            items: components["schemas"]["RadarEntryOutput"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Page[ReleaseOutput] */
         Page_ReleaseOutput_: {
             /** Items */
@@ -8211,6 +8514,348 @@ export interface components {
              * Format: int64
              */
             stale_count: number;
+        };
+        /** RadarBundleOutput */
+        RadarBundleOutput: {
+            /** Categories */
+            categories: string[];
+            /** Description */
+            description: string;
+            /**
+             * Feed Count
+             * Format: int64
+             */
+            feed_count: number;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** RadarCatalogFeedOutput */
+        RadarCatalogFeedOutput: {
+            /** Category */
+            category: string;
+            /** Description */
+            description: string;
+            /** Is Top200 */
+            is_top200: boolean;
+            /** Key */
+            key: string;
+            /** Language */
+            language: string;
+            /**
+             * Media Kind
+             * @enum {string}
+             */
+            media_kind: "article" | "podcast" | "video";
+            /** Site Url */
+            site_url: string | null;
+            /** Subscribed */
+            subscribed: boolean;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** RadarCatalogOutput */
+        RadarCatalogOutput: {
+            /** Bundles */
+            bundles: components["schemas"]["RadarBundleOutput"][];
+            /** Categories */
+            categories: components["schemas"]["RadarCategoryOutput"][];
+            /** Feeds */
+            feeds: components["schemas"]["RadarCatalogFeedOutput"][];
+        };
+        /** RadarCategoryOutput */
+        RadarCategoryOutput: {
+            /** Description */
+            description: string;
+            /**
+             * Feed Count
+             * Format: int64
+             */
+            feed_count: number;
+            /** Icon */
+            icon: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /** RadarClipInput */
+        RadarClipInput: {
+            /** Excerpt */
+            excerpt?: string | null;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** RadarClipOutput */
+        RadarClipOutput: {
+            /** Entry Id */
+            entry_id: string;
+            /** Material Id */
+            material_id: string;
+            /** Project Id */
+            project_id: string | null;
+            /** Title */
+            title: string;
+        };
+        /** RadarClusterGenerateInput */
+        RadarClusterGenerateInput: {
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id?: string | null;
+            /**
+             * Window Hours
+             * Format: int64
+             * @default 48
+             */
+            window_hours: number;
+        };
+        /** RadarClusterOutput */
+        RadarClusterOutput: {
+            /** Category */
+            category: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Dismissed */
+            dismissed: boolean;
+            /**
+             * Entry Count
+             * Format: int64
+             */
+            entry_count: number;
+            /** Entry Ids */
+            entry_ids: string[];
+            /** Id */
+            id: string;
+            /** Key Facts */
+            key_facts: string[];
+            /** Project Id */
+            project_id: string | null;
+            /**
+             * Revision
+             * Format: int64
+             */
+            revision: number;
+            /** Title */
+            title: string;
+            /** Why It Matters */
+            why_it_matters: string;
+            /**
+             * Window Hours
+             * Format: int64
+             */
+            window_hours: number;
+        };
+        /** RadarEntryAssistInput */
+        RadarEntryAssistInput: {
+            /**
+             * Mode
+             * @default summary
+             * @enum {string}
+             */
+            mode: "summary" | "bilingual";
+        };
+        /** RadarEntryDetailOutput */
+        RadarEntryDetailOutput: {
+            /** Ai Summary */
+            ai_summary: string | null;
+            /** Audio Url */
+            audio_url: string | null;
+            /** Author */
+            author: string | null;
+            /** Bilingual Markdown */
+            bilingual_markdown: string | null;
+            /** Category */
+            category: string;
+            /** Clipped Material Id */
+            clipped_material_id: string | null;
+            /** Content Markdown */
+            content_markdown: string;
+            /** Id */
+            id: string;
+            /** Language */
+            language: string;
+            /** Matched Project Id */
+            matched_project_id: string | null;
+            /**
+             * Media Kind
+             * @enum {string}
+             */
+            media_kind: "article" | "podcast" | "video";
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            /** Read */
+            read: boolean;
+            /** Source Id */
+            source_id: string;
+            /** Source Title */
+            source_title: string;
+            /** Starred */
+            starred: boolean;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** RadarEntryOutput */
+        RadarEntryOutput: {
+            /** Ai Summary */
+            ai_summary: string | null;
+            /** Audio Url */
+            audio_url: string | null;
+            /** Author */
+            author: string | null;
+            /** Category */
+            category: string;
+            /** Clipped Material Id */
+            clipped_material_id: string | null;
+            /** Id */
+            id: string;
+            /** Language */
+            language: string;
+            /** Matched Project Id */
+            matched_project_id: string | null;
+            /**
+             * Media Kind
+             * @enum {string}
+             */
+            media_kind: "article" | "podcast" | "video";
+            /**
+             * Published At
+             * Format: date-time
+             */
+            published_at: string;
+            /** Read */
+            read: boolean;
+            /** Source Id */
+            source_id: string;
+            /** Source Title */
+            source_title: string;
+            /** Starred */
+            starred: boolean;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** RadarEntryStateInput */
+        RadarEntryStateInput: {
+            /** Read */
+            read?: boolean | null;
+            /** Starred */
+            starred?: boolean | null;
+        };
+        /** RadarOpmlImportOutput */
+        RadarOpmlImportOutput: {
+            /**
+             * Imported Count
+             * Format: int64
+             */
+            imported_count: number;
+            /**
+             * Skipped Count
+             * Format: int64
+             */
+            skipped_count: number;
+            /** Subscriptions */
+            subscriptions: components["schemas"]["FeedSubscriptionOutput"][];
+        };
+        /** RadarOpmlInput */
+        RadarOpmlInput: {
+            /** Opml Xml */
+            opml_xml: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id?: string | null;
+            /**
+             * Scope
+             * @default personal
+             * @enum {string}
+             */
+            scope: "personal" | "project";
+        };
+        /** RadarRefreshInput */
+        RadarRefreshInput: {
+            /**
+             * Force
+             * @default false
+             */
+            force: boolean;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id?: string | null;
+        };
+        /** RadarRefreshOutput */
+        RadarRefreshOutput: {
+            /**
+             * Checked Sources
+             * Format: int64
+             */
+            checked_sources: number;
+            /**
+             * Failed Sources
+             * Format: int64
+             */
+            failed_sources: number;
+            /**
+             * New Entries
+             * Format: int64
+             */
+            new_entries: number;
+            /**
+             * Updated Sources
+             * Format: int64
+             */
+            updated_sources: number;
+        };
+        /** RadarSubscribeInput */
+        RadarSubscribeInput: {
+            /** Bundle Id */
+            bundle_id?: string | null;
+            /** Catalog Key */
+            catalog_key?: string | null;
+            /** Category */
+            category?: string | null;
+            /** Keywords */
+            keywords?: string[];
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id?: string | null;
+            /**
+             * Scope
+             * @default personal
+             * @enum {string}
+             */
+            scope: "personal" | "project";
+            /** Title */
+            title?: string | null;
+            /** Url */
+            url?: string | null;
         };
         /** ReadMark */
         ReadMark: {
@@ -12050,6 +12695,207 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AgentSessionDetailOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    assign_session_v1_agent_sessions__session_id__assign_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+                "Idempotency-Key": string;
+                /** @description Required for cookie-authenticated writes; device bearer requests do not use CSRF. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentSessionAssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    /** @description Present only for an authorized replay of the original result. */
+                    "Idempotency-Replayed"?: "true";
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentSessionOutput"];
                 };
             };
             /** @description Request rejected; the stable code identifies the failure. */
@@ -48202,6 +49048,2574 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    catalog_v1_radar_catalog_get: {
+        parameters: {
+            query?: {
+                category?: string | null;
+                q?: string | null;
+                top200_only?: boolean;
+            };
+            header?: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarCatalogOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    clusters_v1_radar_clusters_get: {
+        parameters: {
+            query?: {
+                project_id?: string | null;
+                limit?: number;
+            };
+            header?: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Items_RadarClusterOutput_"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    generate_clusters_v1_radar_clusters_generate_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+                "Idempotency-Key": string;
+                /** @description Required for cookie-authenticated writes; device bearer requests do not use CSRF. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarClusterGenerateInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    /** @description Present only for an authorized replay of the original result. */
+                    "Idempotency-Replayed"?: "true";
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Items_RadarClusterOutput_"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    entries_v1_radar_entries_get: {
+        parameters: {
+            query?: {
+                category?: string | null;
+                project_id?: string | null;
+                source_id?: string | null;
+                media_kind?: "article" | "podcast" | "video" | null;
+                unread_only?: boolean;
+                starred_only?: boolean;
+                include_noise?: boolean;
+                q?: string | null;
+                after?: string | null;
+                limit?: number;
+            };
+            header?: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RadarEntryOutput_"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    entry_v1_radar_entries__entry_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+            };
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarEntryDetailOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    update_entry_v1_radar_entries__entry_id__patch: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+                "Idempotency-Key": string;
+                /** @description Required for cookie-authenticated writes; device bearer requests do not use CSRF. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarEntryStateInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    /** @description Present only for an authorized replay of the original result. */
+                    "Idempotency-Replayed"?: "true";
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarEntryDetailOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    assist_v1_radar_entries__entry_id__assist_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+                "Idempotency-Key": string;
+                /** @description Required for cookie-authenticated writes; device bearer requests do not use CSRF. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarEntryAssistInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    /** @description Present only for an authorized replay of the original result. */
+                    "Idempotency-Replayed"?: "true";
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarEntryDetailOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    clip_v1_radar_entries__entry_id__clip_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+                "Idempotency-Key": string;
+                /** @description Required for cookie-authenticated writes; device bearer requests do not use CSRF. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarClipInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    /** @description Present only for an authorized replay of the original result. */
+                    "Idempotency-Replayed"?: "true";
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarClipOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    refresh_v1_radar_refresh_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+                "Idempotency-Key": string;
+                /** @description Required for cookie-authenticated writes; device bearer requests do not use CSRF. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarRefreshInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    /** @description Present only for an authorized replay of the original result. */
+                    "Idempotency-Replayed"?: "true";
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarRefreshOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    subscriptions_v1_radar_subscriptions_get: {
+        parameters: {
+            query?: {
+                project_id?: string | null;
+            };
+            header?: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Items_FeedSubscriptionOutput_"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    subscribe_v1_radar_subscriptions_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+                "Idempotency-Key": string;
+                /** @description Required for cookie-authenticated writes; device bearer requests do not use CSRF. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarSubscribeInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    /** @description Present only for an authorized replay of the original result. */
+                    "Idempotency-Replayed"?: "true";
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Items_FeedSubscriptionOutput_"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    import_opml_v1_radar_subscriptions_opml_post: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+                "Idempotency-Key": string;
+                /** @description Required for cookie-authenticated writes; device bearer requests do not use CSRF. */
+                "X-CSRF-Token"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RadarOpmlInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    /** @description Present only for an authorized replay of the original result. */
+                    "Idempotency-Replayed"?: "true";
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RadarOpmlImportOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            400: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            401: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            403: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            404: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            409: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            410: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            413: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            422: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            425: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            428: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            429: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            500: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            503: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            504: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+            /** @description Request rejected; the stable code identifies the failure. */
+            default: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemOutput"];
+                };
+            };
+        };
+    };
+    unsubscribe_v1_radar_subscriptions__subscription_id__delete: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional expected principal ID. A different authenticated identity rejects the request before cached or new effects. */
+                "X-FDE-Principal"?: string;
+                "Idempotency-Key": string;
+                /** @description Required for cookie-authenticated writes; device bearer requests do not use CSRF. */
+                "X-CSRF-Token"?: string;
+            };
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    /** @description Present only for an authorized replay of the original result. */
+                    "Idempotency-Replayed"?: "true";
+                    "X-Correlation-ID"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedSubscriptionOutput"];
                 };
             };
             /** @description Request rejected; the stable code identifies the failure. */

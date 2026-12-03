@@ -9,62 +9,60 @@ extension V42ReadOnlyReport {
     }
 }
 
-private let accent = Color(red: 0.29, green: 0.57, blue: 0.48)
+private let accent = Color(red: 0.145, green: 0.388, blue: 0.922)
 struct DesktopRootView: View {
     @ObservedObject var model: DesktopModel
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                if let notice = model.notice { HStack { Image(systemName: "checkmark.circle").foregroundStyle(accent); Text(notice).font(.callout); Spacer(); Button { model.notice = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain).accessibilityLabel("关闭提示") }.padding(12).background(accent.opacity(0.09)); Divider() }
-                Group {
-                    switch model.page {
-                    case .workbench: WorkbenchPage(model: model, web: model.workbench)
-                    case .management: ManagementPage(model: model, web: model.management)
-                    case .terminal: TerminalPage(model: model)
-                    case .sync: SyncPage(model: model)
-                    case .recording: RecordingPage(model: model)
-                    case .settings: DesktopSettingsPage(model: model)
-                    }
-                }.frame(maxWidth: .infinity, maxHeight: .infinity)
-                Divider()
+        VStack(spacing: 0) {
+            if let notice = model.notice {
                 HStack(spacing: 8) {
-                    Circle().fill(model.agentSnapshot?.status.running == true ? accent : Color.secondary.opacity(0.4)).frame(width: 6, height: 6)
-                    Text(model.agentSnapshot?.status.running == true ? "后台 Agent 运行中" : "后台 Agent 未连接").font(.caption).foregroundStyle(.secondary)
-                    if let count = model.agentSnapshot?.status.pending, count > 0 { Text("·  \(count) 项等待处理").font(.caption).foregroundStyle(.secondary) }
+                    Image(systemName: "checkmark.circle").foregroundStyle(accent)
+                    Text(notice).font(.callout)
                     Spacer()
-                    if model.busy { ProgressView().controlSize(.small); Text("正在处理").font(.caption).foregroundStyle(.secondary) }
-                    Text("终端内容仅在本机显示").font(.caption2).foregroundStyle(.tertiary)
-                }.padding(.horizontal, 18).padding(.vertical, 9)
-            }.navigationTitle(model.page.rawValue)
-                .toolbar {
-                    ToolbarItem(placement: .navigation) {
-                        Menu {
-                            Button("本地工作区") { model.page = .workbench }
-                            Button("管理中心") { model.page = .management }
-                            Divider()
-                            Button("录制") { model.page = .recording }
-                            Button("文件同步") { model.page = .sync }
-                            Button("设备设置") { model.page = .settings }
-                            Button("终端") { model.page = .terminal }
-                            if !model.conversationHistory.filter({ $0.options == nil && !$0.archived }).isEmpty {
-                                Menu("保留的终端") { ForEach(model.conversationHistory.filter { $0.options == nil && !$0.archived }) { record in Button(record.title) { model.openConversation(record) } } }
-                            }
-                        } label: { Label("工作区", systemImage: "square.grid.2x2") }
-                    }
-                    ToolbarItemGroup(placement: .primaryAction) {
-                        Button { model.showCapture("audio") } label: { Label("录音", systemImage: "mic") }
-                        Button { model.showCapture("screen") } label: { Label("录屏", systemImage: "record.circle") }
-                        Button { model.openQuickCapture("import") } label: { Label("导入", systemImage: "square.and.arrow.down") }
-                        Button { model.openQuickCapture("note") } label: { Label("编辑", systemImage: "square.and.pencil") }
-                    }
-                    ToolbarItem(placement: .primaryAction) { Button { model.openLocalTerminal() } label: { Label("本地终端", systemImage: "plus") }.help("选择目录并启动本地 shell（⌘T）") }
+                    Button { model.notice = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain).accessibilityLabel("关闭提示")
                 }
-        }.tint(accent).frame(minWidth: 980, minHeight: 650)
+                .padding(.horizontal, 14).padding(.vertical, 8).background(accent.opacity(0.09))
+                Divider()
+            }
+            if model.page != .workbench {
+                HStack(spacing: 12) {
+                    Button { model.page = .workbench } label: {
+                        Label("返回工作台", systemImage: "chevron.left")
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    Text(model.page.rawValue).font(.headline)
+                    Spacer()
+                    if model.page == .terminal {
+                        Button { model.openLocalTerminal() } label: { Label("新建终端", systemImage: "plus") }.controlSize(.small)
+                    } else if model.page == .settings {
+                        Button("文件同步") { model.page = .sync }.controlSize(.small)
+                        Button("本地终端") { model.openLocalTerminal() }.controlSize(.small)
+                        Button("管理中心") { model.page = .management }.controlSize(.small)
+                    }
+                }
+                .padding(.horizontal, 16).padding(.vertical, 9)
+                .background(Color(nsColor: .windowBackgroundColor))
+                Divider()
+            }
+            Group {
+                switch model.page {
+                case .workbench: WorkbenchPage(model: model, web: model.workbench)
+                case .management: ManagementPage(model: model, web: model.management)
+                case .terminal: TerminalPage(model: model)
+                case .sync: SyncPage(model: model)
+                case .recording: DesktopSettingsPage(model: model)
+                case .settings: DesktopSettingsPage(model: model)
+                }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .tint(accent)
+        .frame(minWidth: 1020, minHeight: 680)
         .alert("操作未完成", isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) { Button("知道了") { model.error = nil } } message: { Text(model.error ?? "") }
         .sheet(item: $model.intentReview) { IntentReviewSheet(model: model, review: $0) }
         .sheet(item: $model.briefReview) { BriefReviewSheet(model: model, review: $0) }
         .sheet(item: $model.resourceReview) { review in
-            VStack(alignment: .leading, spacing: 16) { Text("Vibe42 · \(review.title)").font(.title2.weight(.semibold)); Text("这是人工核对入口。资源可见不等于业务授权；结构化成员差异与账期统计仍需已核验的输出合同。").foregroundStyle(.secondary); ScrollView { Text(review.text).font(.system(.caption, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }.frame(height: 420); HStack { Spacer(); Button("完成") { model.resourceReview = nil } } }.padding(26).frame(width: 720)
+            VStack(alignment: .leading, spacing: 16) { Text("Vibe42 · \(review.title)").font(.title2.weight(.semibold)); Text("人工核对原始输出。").foregroundStyle(.secondary); ScrollView { Text(review.text).font(.system(.caption, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }.frame(height: 420); HStack { Spacer(); Button("完成") { model.resourceReview = nil } } }.padding(26).frame(width: 720)
         }
     }
 }
@@ -283,44 +281,163 @@ struct DesktopSettingsPage: View {
     @ObservedObject var model: DesktopModel
     @State private var identityBindingID = ""
     @State private var reportKind = V42ReadOnlyReport.resources
+    var state: RecordingState { model.captureSnapshot?.status.recordingState ?? .stopped }
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                PageIntro(title: "连接与设备", detail: "工作台负责业务记录，Mac 负责本地文件、终端与采集。")
+            VStack(alignment: .leading, spacing: 20) {
+                settingsSection("录音与录屏", icon: "waveform") {
+                    if let block = model.captureFailure { CapabilityNotice(text: block) }
+                    HStack {
+                        Text("快捷键：录音 ⌥⌘R · 录屏 ⌥⌘S · 随手记 ⌥⌘N").font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("刷新设备") { model.loadCaptureSources() }.controlSize(.small).disabled(model.captureSnapshot == nil || model.busy)
+                    }
+                    Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 10) {
+                        GridRow {
+                            Text("默认麦克风").foregroundStyle(.secondary)
+                            sourcePicker("麦克风", kind: "microphone", selection: Binding(get: { model.defaultCaptureMicrophone }, set: { model.defaultCaptureMicrophone = $0 }))
+                        }
+                        GridRow {
+                            Text("默认屏幕/窗口").foregroundStyle(.secondary)
+                            sourcePicker("屏幕或窗口", kind: "screen", selection: Binding(get: { model.defaultCaptureScreen }, set: { model.defaultCaptureScreen = $0 }))
+                        }
+                        GridRow {
+                            Text("系统声音").foregroundStyle(.secondary)
+                            Toggle("录屏时同时录制系统声音", isOn: Binding(get: { model.defaultCaptureSystemAudio }, set: { model.defaultCaptureSystemAudio = $0 }))
+                        }
+                        GridRow {
+                            Text("默认摄像头").foregroundStyle(.secondary)
+                            sourcePicker("摄像头", kind: "camera", selection: Binding(get: { model.defaultCaptureCamera }, set: { model.defaultCaptureCamera = $0 }))
+                        }
+                    }
+                    HStack(spacing: 10) {
+                        permissionChip("屏幕", kind: .screen, status: model.captureSources.map { $0.screenAllowed ? "已允许" : "未允许" })
+                        permissionChip("麦克风", kind: .microphone, status: permissionLabel(model.captureSources?.microphoneStatus))
+                        permissionChip("摄像头", kind: .camera, status: permissionLabel(model.captureSources?.cameraStatus))
+                        if [RecordingState.recording, .paused].contains(state) {
+                            Spacer()
+                            Button("停止当前录制", role: .destructive) { model.stopRecording(pause: false) }.controlSize(.small)
+                        }
+                    }
+                    if !model.allRecordings.isEmpty {
+                        DisclosureGroup("本机录制记录（\(model.allRecordings.count)）") {
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(model.allRecordings) { recording in
+                                    HStack {
+                                        Text(recording.startedAt.formatted(date: .abbreviated, time: .shortened)).font(.caption)
+                                        Text("\(recording.segmentCount) 分片 · " + ByteCountFormatter.string(fromByteCount: recording.localBytes, countStyle: .file)).font(.caption).foregroundStyle(.secondary)
+                                        Spacer()
+                                        Button("播放") { model.previewRecording(recording.id) }.controlSize(.small).disabled(model.busy || ![RecordingState.stopped, .interrupted].contains(recording.state))
+                                        Button("导出…") { model.exportRecording(recording.id) }.controlSize(.small).disabled(model.busy || recording.state == .recording || recording.state == .prepared)
+                                    }
+                                }
+                            }.padding(.top, 6)
+                        }
+                    }
+                }
+
+                settingsSection("CLI 引擎与自动安装", icon: "terminal") {
+                    HStack {
+                        Toggle("启动时后台自动安装缺失的 CLI", isOn: Binding(get: { model.autoInstallMissingCLIs }, set: { model.autoInstallMissingCLIs = $0 }))
+                        Spacer()
+                        Button("检查/安装全部") { model.installAllMissingCLIs() }.controlSize(.small)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(model.cliStatuses, id: \.tool) { item in
+                            HStack(spacing: 10) {
+                                Circle()
+                                    .fill(item.state == "installed" ? Color.green : item.state == "installing" ? Color.orange : Color.secondary.opacity(0.4))
+                                    .frame(width: 7, height: 7)
+                                Text(LocalCLITool(rawValue: item.tool)?.title ?? item.tool).frame(width: 110, alignment: .leading)
+                                Text(item.message ?? item.state).font(.caption).foregroundStyle(item.state == "failed" ? Color.orange : .secondary).lineLimit(1)
+                                Spacer()
+                                if item.state == "installing" {
+                                    ProgressView().controlSize(.small)
+                                } else if item.state != "installed" {
+                                    Button("后台安装") { model.installCLI(item.tool) }.controlSize(.small)
+                                }
+                            }
+                        }
+                    }
+                }
+
                 settingsSection("账号与设备", icon: "person.crop.circle") {
-                    Text(model.deviceLabel).font(.headline)
-                    Text("通过系统登录窗口连接账号，凭据保存在主应用的私有钥匙串中。普通登录与前台采集不需要启用后台 Agent。").foregroundStyle(.secondary)
-                    HStack { Button("登录账号…") { model.loginNative() }.disabled(model.credentialPresent || model.busy); if model.nativeLoginInProgress { Button("取消登录") { model.cancelNativeLogin() } }; Button("打开设备页") { model.openDevicePage() }; Button("导入设备凭据…") { model.importCredential() }.disabled(model.credentialPresent || model.busy); if model.credentialPresent { Button("退出账号") { model.signOut(revoke: false) }; Button("撤销此设备…", role: .destructive) { model.signOut(revoke: true) } } }
+                    HStack {
+                        Text(model.deviceLabel).font(.headline)
+                        Spacer()
+                        Button("登录账号…") { model.loginNative() }.buttonStyle(.borderedProminent).disabled(model.credentialPresent || model.busy)
+                        if model.nativeLoginInProgress { Button("取消") { model.cancelNativeLogin() } }
+                        Button("导入凭据…") { model.importCredential() }.disabled(model.credentialPresent || model.busy)
+                        if model.credentialPresent {
+                            Button("退出") { model.signOut(revoke: false) }
+                            Button("撤销设备…", role: .destructive) { model.signOut(revoke: true) }
+                        }
+                    }
                 }
-                settingsSection("后台 Agent", icon: "arrow.triangle.2.circlepath") {
-                    if let block = model.configuration.signingBlock { CapabilityNotice(text: block) }
-                    Text("同步、录制及未完成上传由独立 Agent 持续处理。主应用与 Agent 必须通过双向 Team / Bundle 签名校验。队列和原始材料不会因退出而删除。").foregroundStyle(.secondary)
-                    HStack { Button("启用后台 Agent…") { model.enableAgent() }.disabled(model.configuration.signingBlock != nil || model.busy); Button("检查连接") { Task { await model.refreshAgent() } }.disabled(model.configuration.signingBlock != nil || !model.credentialPresent); Button("停止并停用…") { model.disableAgent() }.disabled(model.agentSnapshot == nil || model.busy); Button("打开登录项设置") { SMAppService.openSystemSettingsLoginItems() } }
-                    if let failure = model.agentFailure { Text(failure).font(.caption).foregroundStyle(.orange) }
+
+                settingsSection("系统通知", icon: "bell") {
+                    HStack {
+                        Text(model.notificationStatus).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("允许系统通知…") { model.requestNotifications() }.disabled(model.busy)
+                    }
                 }
-                settingsSection("Vibe42", icon: "network") {
-                    Text(model.v42Status).textSelection(.enabled)
-                    Text("只执行固定路径 ~/.v42/bin/v42 中哈希与版本匹配的公开命令。未知写入结果需人工对账，不能自动重试。此应用不会替你安装或登录 CLI。").foregroundStyle(.secondary)
-                    Button("加载并核验可信矩阵…") { model.loadV42Trust() }.disabled(!model.credentialPresent || model.busy)
-                    HStack { TextField("工作台中的 Vibe42 绑定 ID", text: $identityBindingID).textFieldStyle(.roundedBorder); Button("核验并关联身份…") { model.linkV42Identity(bindingID: identityBindingID) }.disabled(!model.v42Ready || identityBindingID.isEmpty || model.busy) }
-                    HStack { Picker("只读报告", selection: $reportKind) { ForEach(V42ReadOnlyReport.allCases, id: \.self) { Text($0.title).tag($0) } }.frame(maxWidth: 300); Button("人工读取") { model.readV42Report(reportKind, bindingID: identityBindingID) }.disabled(!model.v42AllowedReports.contains(reportKind) || identityBindingID.isEmpty || model.busy) }
-                    Text(model.v42AllowedReports.contains(reportKind) ? "仅读取当前 Team / Profile 的原始 JSON，保留在本机内存；usage 需要 owner/admin。结构化成员差异、账期统计尚未适配。" : "未启用：需要已核验的版本/哈希、此命令的 read 能力与 whoami；读取前需完成 Vibe42 本机登录。不会自动执行、登录或变更成员。").font(.caption).foregroundStyle(.secondary)
-                    Link("查看 Vibe42 官方 CLI 文档", destination: URL(string: "https://vibe42.ai/docs/cli/commands")!)
+
+                DisclosureGroup("高级：后台 Agent · Vibe42 · 宿主配置") {
+                    VStack(alignment: .leading, spacing: 18) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("后台 Agent", systemImage: "arrow.triangle.2.circlepath").font(.subheadline.weight(.semibold))
+                            if let block = model.configuration.signingBlock { CapabilityNotice(text: block) }
+                            HStack {
+                                Button("启用…") { model.enableAgent() }.disabled(model.configuration.signingBlock != nil || model.busy)
+                                Button("检查连接") { Task { await model.refreshAgent() } }.disabled(model.configuration.signingBlock != nil || !model.credentialPresent)
+                                Button("停用…") { model.disableAgent() }.disabled(model.agentSnapshot == nil || model.busy)
+                                Button("登录项设置") { SMAppService.openSystemSettingsLoginItems() }
+                            }
+                            if let failure = model.agentFailure { Text(failure).font(.caption).foregroundStyle(.orange) }
+                        }
+                        Divider()
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label("Vibe42", systemImage: "network").font(.subheadline.weight(.semibold))
+                            Text(model.v42Status).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
+                            HStack {
+                                Button("加载可信矩阵…") { model.loadV42Trust() }.disabled(!model.credentialPresent || model.busy)
+                                TextField("绑定 ID", text: $identityBindingID).textFieldStyle(.roundedBorder).frame(maxWidth: 240)
+                                Button("关联身份…") { model.linkV42Identity(bindingID: identityBindingID) }.disabled(!model.v42Ready || identityBindingID.isEmpty || model.busy)
+                            }
+                            HStack {
+                                Picker("只读报告", selection: $reportKind) { ForEach(V42ReadOnlyReport.allCases, id: \.self) { Text($0.title).tag($0) } }.frame(maxWidth: 260)
+                                Button("读取") { model.readV42Report(reportKind, bindingID: identityBindingID) }.disabled(!model.v42AllowedReports.contains(reportKind) || identityBindingID.isEmpty || model.busy)
+                            }
+                        }
+                        Divider()
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label("宿主配置", systemImage: "lock.shield").font(.subheadline.weight(.semibold))
+                            LabeledContent("工作台", value: model.configuration.webOrigin.absoluteString)
+                            LabeledContent("后端", value: model.configuration.backendOrigin.absoluteString)
+                            LabeledContent("主应用", value: model.configuration.mainBundleID)
+                            LabeledContent("模式", value: model.configuration.development ? "开发" : "生产")
+                        }.font(.caption)
+                    }.padding(.top, 10)
                 }
-                settingsSection("通知", icon: "bell") { Text(model.notificationStatus).foregroundStyle(.secondary); Button("允许系统通知…") { model.requestNotifications() }.disabled(model.busy) }
-                settingsSection("宿主配置", icon: "lock.shield") {
-                    LabeledContent("工作台", value: model.configuration.webOrigin.absoluteString)
-                    LabeledContent("后端", value: model.configuration.backendOrigin.absoluteString)
-                    LabeledContent("主应用", value: model.configuration.mainBundleID)
-                    LabeledContent("Agent", value: model.configuration.agentBundleID)
-                    LabeledContent("模式", value: model.configuration.development ? "开发：仅显式 loopback HTTP；系统能力受限" : "生产：HTTPS 与签名身份核验")
-                    Text("终端 OSC 52 始终禁用。复制与粘贴由原生用户动作触发；带换行或控制字符的粘贴需要确认，外部链接只允许 HTTP(S) 并再次确认。").font(.caption).foregroundStyle(.secondary)
-                }
-            }.padding(30).frame(maxWidth: 1040, alignment: .leading)
+            }.padding(26).frame(maxWidth: 920, alignment: .leading)
         }
+        .onAppear { if model.captureSnapshot != nil && model.captureSources == nil { model.loadCaptureSources() } }
     }
     func settingsSection<Content: View>(_ title: String, icon: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 14) { Label(title, systemImage: icon).font(.headline); content().font(.callout); Divider().padding(.top, 7) }
+        VStack(alignment: .leading, spacing: 12) { Label(title, systemImage: icon).font(.headline); content().font(.callout); Divider().padding(.top, 4) }
+    }
+    func permissionLabel(_ status: String?) -> String { ["authorized": "已允许", "denied": "已拒绝", "restricted": "受限", "not_determined": "未授权"][status ?? ""] ?? "未检查" }
+    func sourcePicker(_ title: String, kind: String, selection: Binding<String>) -> some View {
+        Picker(title, selection: selection) {
+            Text(kind == "camera" ? "不录制" : "自动选择默认设备").tag("")
+            ForEach((model.captureSources?.sources ?? []).filter { kind == "screen" ? ["display", "window"].contains($0.kind) : $0.kind == kind }, id: \.id) { source in
+                Text(source.name).tag(kind == "screen" ? source.kind + ":" + source.id : source.id)
+            }
+        }.labelsHidden().pickerStyle(.menu).frame(maxWidth: 320, alignment: .leading)
+    }
+    func permissionChip(_ title: String, kind: NativePermissionKind, status: String?) -> some View {
+        Button("\(title)：\(status ?? "未检查")") { model.requestPermission(kind) }.controlSize(.small).disabled(model.captureSnapshot == nil || model.busy)
     }
 }
 

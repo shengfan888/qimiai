@@ -34,7 +34,7 @@ SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 MODULES = ("identity", "access", "audit", "notifications", "processing", "projects",
            "requirements", "delivery", "conversations", "assets", "sync", "capture",
-           "inbox", "ingestion", "search", "execution", "model_gateway", "plugins", "personas")
+           "inbox", "ingestion", "search", "execution", "model_gateway", "plugins", "personas", "radar")
 
 
 def load_models():

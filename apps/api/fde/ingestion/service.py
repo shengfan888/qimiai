@@ -4,9 +4,38 @@ import json
 
 from sqlalchemy import select
 
+from fde.core.db import SessionLocal
 from fde.core.errors import Problem
-from fde.ingestion.models import DerivedArtifact, EvidenceSelection, ProcessingResult
+from fde.ingestion.models import (
+    DerivedArtifact,
+    EvidenceSelection,
+    OcrPageCheckpoint,
+    ProcessingResult,
+)
+from fde.ingestion.ocr_adapter import is_local_ocr_provider, run_local_ocr
 from fde.ingestion.sandbox import run_parser, run_pdf_renderer
+
+
+def _load_ocr_checkpoint(db, version_id: str, provider: str, model: str, page: int):
+    return db.scalar(select(OcrPageCheckpoint).where(
+        OcrPageCheckpoint.version_id == version_id,
+        OcrPageCheckpoint.provider == provider,
+        OcrPageCheckpoint.model == model,
+        OcrPageCheckpoint.page == page,
+    ))
+
+
+def _save_ocr_checkpoint(version_id: str, provider: str, model: str, page: int,
+                         spans: list, output_json: dict, is_fixture: bool):
+    """Commit each completed OCR page independently so a later page failure never discards prior pages."""
+    with SessionLocal() as ckpt_db:
+        existing = _load_ocr_checkpoint(ckpt_db, version_id, provider, model, page)
+        if existing is None:
+            ckpt_db.add(OcrPageCheckpoint(
+                version_id=version_id, provider=provider, model=model, page=page,
+                spans=spans, output_json=output_json, is_fixture=is_fixture,
+            ))
+            ckpt_db.commit()
 
 
 def result_dict(row, *, include_content=True):
@@ -111,17 +140,36 @@ def model_job(db, job):
         input_data["text"] = "\n".join(span["text"] for span in source["spans"])
     if pages:
         outputs, fixtures = [], []
+        use_local = purpose == "ocr" and is_local_ocr_provider(data["provider"])
         for page in pages:
-            page_input = {"asset_version_id": version["id"], "filename": version["filename"],
-                          "content_type": "image/png", "page": page["page"], "image_base64": page["png_base64"]}
-            response = invoke(db, actor, project_id, purpose, data["provider"], data["model"], page_input)
-            evidence.extend(ocr_spans(response.get("output"), page=page["page"]))
-            outputs.append({"page": page["page"], "output": response.get("output")})
-            fixtures.append(response.get("is_fixture", False))
+            page_no = page["page"]
+            ckpt = _load_ocr_checkpoint(db, version["id"], data["provider"], data["model"], page_no)
+            if ckpt is not None:
+                evidence.extend(ckpt.spans)
+                outputs.append({"page": page_no, "output": ckpt.output_json})
+                fixtures.append(ckpt.is_fixture)
+                continue
+            if use_local:
+                response = run_local_ocr(data["provider"], data["model"], page["png_base64"], page=page_no)
+            else:
+                page_input = {"asset_version_id": version["id"], "filename": version["filename"],
+                              "content_type": "image/png", "page": page_no, "image_base64": page["png_base64"]}
+                response = invoke(db, actor, project_id, purpose, data["provider"], data["model"], page_input)
+            page_spans = ocr_spans(response.get("output"), page=page_no)
+            page_output = response.get("output") or {}
+            page_fixture = bool(response.get("is_fixture", False))
+            _save_ocr_checkpoint(version["id"], data["provider"], data["model"], page_no,
+                                 page_spans, page_output, page_fixture)
+            evidence.extend(page_spans)
+            outputs.append({"page": page_no, "output": page_output})
+            fixtures.append(page_fixture)
         evidence = validate_spans(evidence)
         response = {"output": {"pages": outputs}, "is_fixture": any(fixtures)}
     else:
-        response = invoke(db, actor, project_id, purpose, data["provider"], data["model"], input_data)
+        if purpose == "ocr" and is_local_ocr_provider(data["provider"]):
+            response = run_local_ocr(data["provider"], data["model"], input_data["image_base64"])
+        else:
+            response = invoke(db, actor, project_id, purpose, data["provider"], data["model"], input_data)
         if purpose == "ocr":
             evidence = ocr_spans(response.get("output"))
         elif purpose == "asr":

@@ -55,6 +55,16 @@ enum DesktopPage: String, CaseIterable, Identifiable {
     @Published var conversationHistory: [LocalConversation] = []
     @Published var captureMode = "screen"
     @Published var hiddenTerminals: Set<UUID> = []
+    @Published var cliStatuses: [CLIInstallStatus] = []
+    let cliInstaller = CLIInstaller()
+    var autoInstallMissingCLIs: Bool {
+        get { UserDefaults.standard.object(forKey: "fde.cli.autoInstallMissing") as? Bool ?? true }
+        set {
+            UserDefaults.standard.set(newValue, forKey: "fde.cli.autoInstallMissing")
+            objectWillChange.send()
+            if newValue { Task { await self.cliInstaller.ensureAllMissingInBackground(); await self.refreshCLIStatuses() } }
+        }
+    }
     private var conversationCatalog: ConversationCatalog?
     private var agentWindows: [AgentWindow] = []
     var bringWorkbenchToFront: (() -> Void)?
@@ -62,7 +72,7 @@ enum DesktopPage: String, CaseIterable, Identifiable {
     private lazy var chatAdapter = DesktopChatAdapter(catalog: { [weak self] in
         guard let self, !self.connectionClosing else { throw WorkbenchError.unavailable("正在切换工作区") }
         return try self.currentCatalog()
-    }, changed: { [weak self] in self?.reloadConversations() }, backend: { [weak self] in self?.client })
+    }, changed: { [weak self] in self?.reloadConversations() }, backend: { [weak self] in self?.client }, installer: cliInstaller)
     let configuration: DesktopConfiguration
     let workbench: LocalWorkbenchSurface
     let management: WorkbenchWebSurface
@@ -133,6 +143,22 @@ enum DesktopPage: String, CaseIterable, Identifiable {
             captureOrigins = Dictionary(uniqueKeysWithValues: origins.map { ($0.recordingID, $0) })
         } catch { captureFailure = safeFailure(error) }
         reloadConversations()
+        Task { [weak self] in
+            guard let self else { return }
+            await self.cliInstaller.setObserver { [weak self] in
+                Task { @MainActor in
+                    await self?.refreshCLIStatuses()
+                    self?.notifyCLIChanged()
+                }
+            }
+            await self.refreshCLIStatuses()
+            let isSmoke = CommandLine.arguments.contains("--ui-smoke")
+            if !isSmoke && self.autoInstallMissingCLIs {
+                try? await Task.sleep(for: .seconds(2))
+                await self.cliInstaller.ensureAllMissingInBackground()
+                await self.refreshCLIStatuses()
+            }
+        }
         poller = Task { [weak self] in
             while !Task.isCancelled {
                 if let account = self?.account {
@@ -171,7 +197,8 @@ enum DesktopPage: String, CaseIterable, Identifiable {
         account.onDeactivate { [weak self, weak account] in if let account { await self?.didDeactivate(account) } }
         verifiedActor = try store.get(JSONValue.self, namespace: "native-identity", key: credential.accountID)
         self.credential = credential; self.store = store; self.account = account; self.client = client
-        conversationCatalog = try ConversationCatalog(store: store, accountID: account.accountID, deviceID: account.deviceID)
+        conversationCatalog = try ConversationCatalog(store: store, accountID: account.accountID, deviceID: installationID)
+        _ = try? conversationCatalog?.migrateAccountScopes()
         materialCatalog = nil; materialWorkspace = nil; adoptedMaterialSync = nil; materialSync = nil; assetUploads = nil; capturedMaterials = nil
         snapshotSync = ConversationSnapshotSync(client: client, catalog: conversationCatalog!, store: store)
         reloadConversations(); workbench.reload()
@@ -215,6 +242,10 @@ enum DesktopPage: String, CaseIterable, Identifiable {
         guard !busy else { return }; busy = true; error = nil
         Task { do { try await work() } catch { self.error = safeFailure(error) }; busy = false }
     }
+    private lazy var installationID: String = {
+        if let existing = UserDefaults.standard.string(forKey: "fde.installationID"), !existing.isEmpty { return existing }
+        let value = Identifiers.uuid7(); UserDefaults.standard.set(value, forKey: "fde.installationID"); return value
+    }()
     private lazy var localActorID: String = {
         if let existing = UserDefaults.standard.string(forKey: "fde.localActorID") { return existing }
         let value = "local:" + Identifiers.uuid7(); UserDefaults.standard.set(value, forKey: "fde.localActorID"); return value
@@ -227,7 +258,11 @@ enum DesktopPage: String, CaseIterable, Identifiable {
     private func currentMaterials() throws -> LocalMaterialCatalog {
         if let materialCatalog { return materialCatalog }
         let persistence = try DurableStore(url: configuration.stateDirectory.appendingPathComponent("local-materials.sqlite"))
-        let catalog = try LocalMaterialCatalog(store: persistence, directory: configuration.stateDirectory.appendingPathComponent("materials"), scope: currentCatalog().namespace, cloudScope: account != nil)
+        let materialsDir = configuration.stateDirectory.appendingPathComponent("materials")
+        let catalog = try LocalMaterialCatalog(store: persistence, directory: materialsDir, scope: currentCatalog().namespace, cloudScope: account != nil)
+        if let accountID = account?.accountID {
+            _ = try? catalog.migrateAccountScopes(accountID: accountID, rootDirectory: materialsDir)
+        }
         materialCatalog = catalog
         if let client { materialSync = LocalMaterialSync(catalog: catalog, client: client, allowedObjectHosts: configuration.allowedObjectHosts, allowLoopbackHTTP: configuration.development) }
         return catalog
@@ -346,6 +381,13 @@ enum DesktopPage: String, CaseIterable, Identifiable {
         let result: JSONValue
         switch request.op {
         case "openCloud": page = .management; result = .object(["opened": .bool(true)])
+        case "openSettings":
+            page = .settings
+            if captureSnapshot != nil { loadCaptureSources() }
+            result = .object(["opened": .bool(true)])
+        case "openSync": page = .sync; result = .object(["opened": .bool(true)])
+        case "openTerminal": openLocalTerminal(); result = .object(["opened": .bool(true)])
+        case "nativeLogin": loginNative(); result = .object(["started": .bool(true)])
         case "capturePromptClaim":
             guard page == .workbench, NSApp.isActive, workbench.webView.window?.isVisible == true, let id = request.materialID else { return .object(["claimed": .bool(false)]) }
             let catalog = try currentMaterials(), namespace = try currentMaterials().namespace + ":capture-prompts"
@@ -364,7 +406,7 @@ enum DesktopPage: String, CaseIterable, Identifiable {
             result = .object(["actor": nativeActor, "cloudConnected": .bool(client != nil), "capture": .object(capture), "pendingMaterials": .integer(Int64(try currentMaterialWorkspace().catalogs.filter { $0.cloudScope }.flatMap { try $0.all() }.filter { ["pending", "error"].contains($0.syncState) }.count))])
         case "captureStart":
             guard ["screen", "audio"].contains(request.mode ?? "") else { throw WorkbenchError.invalid("请选择录音或录屏") }
-            showCapture(request.mode!); result = .object(["opened": .bool(true)])
+            quickStartCapture(mode: request.mode!); result = .object(["started": .bool(true)])
         case "captureStop", "capturePause":
             try await finishForegroundCapture(pause: request.op == "capturePause")
             result = .object(["requested": .bool(true)])
@@ -488,7 +530,105 @@ enum DesktopPage: String, CaseIterable, Identifiable {
             addTerminal(TerminalPane(title: record.title, detail: directory.path, session: session, conversationID: record.id, catalog: catalog))
         } catch { self.error = safeFailure(error) }
     }
-    func showCapture(_ mode: String) { captureMode = mode; page = .recording; bringWorkbenchToFront?(); if captureSnapshot != nil { loadCaptureSources() } }
+    var defaultCaptureScreen: String {
+        get { UserDefaults.standard.string(forKey: "fde.capture.screen") ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: "fde.capture.screen"); objectWillChange.send() }
+    }
+    var defaultCaptureSystemAudio: Bool {
+        get { UserDefaults.standard.object(forKey: "fde.capture.systemAudio") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "fde.capture.systemAudio"); objectWillChange.send() }
+    }
+    var defaultCaptureMicrophone: String {
+        get { UserDefaults.standard.string(forKey: "fde.capture.microphone") ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: "fde.capture.microphone"); objectWillChange.send() }
+    }
+    var defaultCaptureCamera: String {
+        get { UserDefaults.standard.string(forKey: "fde.capture.camera") ?? "" }
+        set { UserDefaults.standard.set(newValue, forKey: "fde.capture.camera"); objectWillChange.send() }
+    }
+    func showCapture(_ mode: String) {
+        captureMode = mode
+        quickStartCapture(mode: mode)
+    }
+    func quickStartCapture(mode: String) {
+        captureMode = mode
+        let currentState = captureSnapshot?.status.recordingState ?? .stopped
+        if currentState == .paused {
+            let active = captureSnapshot?.activeSources ?? [:]
+            startRecording(
+                screen: active["screen"] ?? "",
+                systemAudio: active["system_audio"] != nil,
+                microphone: active["microphone"] ?? "",
+                camera: active["camera"] ?? "",
+                resume: true
+            )
+            return
+        }
+        if currentState == .recording { return }
+        perform { [self] in
+            guard let foregroundCapture else { throw WorkbenchError.unavailable(captureFailure ?? "本机采集未就绪") }
+            let sources = try await foregroundCapture.sources()
+            captureSources = sources
+            var screen = ""
+            var mic = ""
+            let cam = mode == "screen" ? defaultCaptureCamera : ""
+            if mode == "audio" {
+                let mics = sources.sources.filter { $0.kind == "microphone" }
+                if !defaultCaptureMicrophone.isEmpty && mics.contains(where: { $0.id == defaultCaptureMicrophone }) {
+                    mic = defaultCaptureMicrophone
+                } else if let firstMic = mics.first {
+                    mic = firstMic.id
+                }
+                guard !mic.isEmpty else {
+                    page = .settings
+                    throw WorkbenchError.unavailable("未找到可用麦克风，请先在「设置 → 录音与录屏」授权麦克风。")
+                }
+            } else {
+                let displays = sources.sources.filter { ["display", "window"].contains($0.kind) }
+                if !defaultCaptureScreen.isEmpty && displays.contains(where: { ($0.kind + ":" + $0.id) == defaultCaptureScreen }) {
+                    screen = defaultCaptureScreen
+                } else if let firstDisplay = displays.first(where: { $0.kind == "display" }) ?? displays.first {
+                    screen = firstDisplay.kind + ":" + firstDisplay.id
+                }
+                let mics = sources.sources.filter { $0.kind == "microphone" }
+                if !defaultCaptureMicrophone.isEmpty && mics.contains(where: { $0.id == defaultCaptureMicrophone }) {
+                    mic = defaultCaptureMicrophone
+                }
+                guard sources.screenAllowed && !screen.isEmpty else {
+                    page = .settings
+                    throw WorkbenchError.unavailable("尚未授权屏幕录制，请先在「设置 → 录音与录屏」完成授权。")
+                }
+            }
+            guard ![RecordingState.recording, .paused].contains(agentSnapshot?.status.recordingState ?? .stopped) else {
+                throw WorkbenchError.conflict("后台 Agent 仍在录制；请先停止该会话")
+            }
+            let parts = screen.split(separator: ":")
+            let display = parts.first == "display" ? parts.last.flatMap { UInt32($0) } : nil
+            let window = parts.first == "window" ? parts.last.flatMap { UInt32($0) } : nil
+            let request = NativeRecordingRequest(
+                displayID: display,
+                windowID: window,
+                systemAudio: defaultCaptureSystemAudio && !screen.isEmpty,
+                microphoneDeviceID: mic.isEmpty ? nil : mic,
+                cameraDeviceID: cam.isEmpty ? nil : cam,
+                confirmedAt: Date(),
+                resumeSessionID: nil
+            )
+            let originOwner = account?.accountID, previousSession = foregroundCapture.capture.activeSessionID
+            do { try await foregroundCapture.start(request) }
+            catch {
+                if let id = foregroundCapture.capture.activeSessionID, id != previousSession, captureOrigins[id] == nil {
+                    captureOrigins[id] = CaptureMaterialOrigin(recordingID: id, accountID: originOwner)
+                    try? rememberCaptureOrigin(id, accountID: originOwner)
+                }
+                await refreshAgent(); throw error
+            }
+            if let id = foregroundCapture.capture.activeSessionID {
+                try? rememberCaptureOrigin(id, accountID: originOwner)
+            }
+            await refreshAgent()
+        }
+    }
     func openAgentWindow() throws {
         guard let handler = workbench.onAgentRequest, let workbenchHandler = workbench.onWorkbenchRequest else { throw WorkbenchError.unavailable("本地工作台未就绪") }
         agentWindows.removeAll { $0.window?.isVisible != true }
@@ -508,6 +648,30 @@ enum DesktopPage: String, CaseIterable, Identifiable {
         let local = try DurableStore(url: configuration.stateDirectory.appendingPathComponent("local-conversations.sqlite"))
         let catalog = try ConversationCatalog(store: local, accountID: nil, deviceID: "local-installation")
         conversationCatalog = catalog; return catalog
+    }
+    func refreshCLIStatuses() async {
+        cliStatuses = await cliInstaller.allStatuses()
+    }
+    func installCLI(_ rawTool: String) {
+        guard let tool = LocalCLITool(rawValue: rawTool), tool != .shell else { return }
+        Task {
+            _ = await cliInstaller.startInstall(tool)
+            await refreshCLIStatuses()
+        }
+    }
+    func installAllMissingCLIs() {
+        Task {
+            await cliInstaller.ensureAllMissingInBackground()
+            await refreshCLIStatuses()
+        }
+    }
+    private func notifyCLIChanged() {
+        Task {
+            _ = try? await workbench.webView.callAsyncJavaScript(
+                "if(location.protocol === 'fde-workbench:' && location.hostname === 'local') window.dispatchEvent(new Event('fde-cli-changed'));",
+                arguments: [:], in: nil, contentWorld: .page
+            )
+        }
     }
     func reloadConversations() { do { conversationHistory = try currentCatalog().all() } catch { self.error = safeFailure(error) } }
     func openConversation(_ record: LocalConversation) {

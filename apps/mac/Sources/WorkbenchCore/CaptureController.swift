@@ -49,6 +49,7 @@ public struct NativeCaptureConsent: Sendable {
 public enum CaptureSignal: Sendable {
     case sample(RecordingTrackKind, nanoseconds: Int64)
     case idleScreen
+    case trackDropped(RecordingTrackKind, reason: String)
     case interrupted(String)
     case diskPressure(availableBytes: Int64)
 }
@@ -76,7 +77,10 @@ private final class CaptureRouter: NSObject, SCStreamOutput, SCStreamDelegate, A
     }
     func stream(_ stream: SCStream, didStopWithError error: Error) { signal(.interrupted("screen_stream_stopped")) }
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) { consume(output is AVCaptureAudioDataOutput ? .microphone : .camera, sampleBuffer) }
-    func captureOutput(_ output: AVCaptureOutput, didDrop sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) { signal(.interrupted("camera_sample_dropped")) }
+    func captureOutput(_ output: AVCaptureOutput, didDrop sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+        let kind: RecordingTrackKind = output is AVCaptureAudioDataOutput ? .microphone : .camera
+        signal(.trackDropped(kind, reason: kind == .camera ? "camera_sample_dropped" : "audio_sample_dropped"))
+    }
     private func consume(_ kind: RecordingTrackKind, _ buffer: CMSampleBuffer) {
         do { try sample(kind, buffer); signal(.sample(kind, nanoseconds: try CaptureTime.nanoseconds(CMSampleBufferGetPresentationTimeStamp(buffer)))) }
         catch { signal(.interrupted("sample_or_encoder_failed")) }
@@ -127,12 +131,18 @@ public final class CaptureController {
         var writers: [RecordingTrackKind: SegmentedTrackWriter] = [:]
         for track in manifest.tracks { writers[track.kind] = try SegmentedTrackWriter(journal: journal, sessionID: manifest.id, track: track, segmentSeconds: segmentSeconds) }
         let fixedWriters = writers; let signal = onSignal; let journal = journal; let health = health
+        let trackIDs = Dictionary(uniqueKeysWithValues: manifest.tracks.map { ($0.kind, $0.id) })
         let router = CaptureRouter(sample: { kind, sample in
             guard let writer = fixedWriters[kind] else { throw WorkbenchError.invalid("Unselected capture track") }
             let written = try writer.append(sample); health.receive(kind, sample: sample, written: written)
         }, signal: { [weak self] event in
             signal?(event)
             if case .idleScreen = event { health.markScreenIdle() }
+            if case .trackDropped(let kind, let reason) = event {
+                // Single-track frame drop under load logs a track gap without killing the session.
+                try? journal.gap(sessionID: manifest.id, trackID: trackIDs[kind], reason: reason)
+                return
+            }
             if case .interrupted(let reason) = event {
                 try? journal.gap(sessionID: manifest.id, trackID: nil, reason: reason)
                 try? journal.setState(manifest.id, state: .interrupted)

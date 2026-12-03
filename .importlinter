@@ -432,3 +432,29 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
 allow_indirect_imports = True
+
+[importlinter:contract:radar_ownership]
+name = radar accesses other domains only through services
+type = forbidden
+source_modules = fde.radar
+forbidden_modules =
+    fde.identity.models
+    fde.access.models
+    fde.audit.models
+    fde.notifications.models
+    fde.processing.models
+    fde.projects.models
+    fde.requirements.models
+    fde.delivery.models
+    fde.conversations.models
+    fde.assets.models
+    fde.sync.models
+    fde.capture.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.search.models
+    fde.execution.models
+    fde.model_gateway.models
+    fde.plugins.models
+    fde.personas.models
+allow_indirect_imports = True

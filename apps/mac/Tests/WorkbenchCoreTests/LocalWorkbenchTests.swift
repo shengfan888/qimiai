@@ -63,9 +63,10 @@ import Testing
         }
         #expect(try WorkbenchCloudRequest(request("/v1/projects?limit=100")).path == ["projects"])
         #expect(try WorkbenchCloudRequest(request("/v1/agent-sessions")).method == "GET")
-        for root in ["materials", "personas", "artifacts"] {
+        for root in ["materials", "personas", "artifacts", "radar"] {
             #expect(try WorkbenchCloudRequest(request("/v1/" + root)).path == [root])
         }
+        #expect(try WorkbenchCloudRequest(request("/v1/agent-sessions/" + Identifiers.uuid7() + "/assign", method: "POST")).method == "POST")
         for path in ["https://evil.test/v1/projects", "/v1/auth/me", "/v1/admin/users", "/v1/projects/../auth", "/v1/projects/%2e%2e/auth", "/v1/projects/id/members" , "/v1/projects//id"] {
             #expect(throws: (any Error).self) { try WorkbenchCloudRequest(request(path)) }
         }
@@ -167,5 +168,66 @@ private actor SnapshotTransportProbe {
         #expect(throws: (any Error).self) { try client.makeRequest(method: "POST", path: ["projects"], idempotencyKey: "12345678\r\nInjected: no") }
         #expect(throws: (any Error).self) { try client.makeRequest(method: "PUT", path: ["projects", Identifiers.uuid7()], idempotencyKey: Identifiers.uuid7()) }
         _ = try client.makeRequest(method: "PUT", path: ["agent-sessions", Identifiers.uuid7(), "snapshot"], idempotencyKey: Identifiers.uuid7())
+    }
+    @Test func cliConfigurationSyncsClaudeModelSettingsCodexDesktopEffortsAndDSHSettings() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root.appendingPathComponent(".claude"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: root.appendingPathComponent(".codex"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: root.appendingPathComponent(".dsh"), withIntermediateDirectories: true)
+
+        try Data(#"{"modelSettings":{"claude-opus-5-5":{"effortLevel":"xhigh"}}}"#.utf8)
+            .write(to: root.appendingPathComponent(".claude/settings.json"))
+        let claude = LocalCLIConfiguration.claude(directory: nil, home: root, environment: [:])
+        #expect(claude.model.value == "claude-opus-5-5")
+        #expect(claude.effort.value == "xhigh")
+        #expect(claude.extraModels.contains(where: { $0.id == "claude-opus-5-5" && $0.defaultEffort == "xhigh" }))
+
+        let codexToml = """
+        model = "gpt-6-astra"
+        model_reasoning_effort = "high"
+
+        [desktop]
+        enabled-reasoning-efforts = ["low", "medium", "high", "xhigh", "ultra", "max"]
+        """
+        try Data(codexToml.utf8).write(to: root.appendingPathComponent(".codex/config.toml"))
+        let codex = LocalCLIConfiguration.codex(home: root, environment: [:])
+        #expect(codex.model.value == "gpt-6-astra")
+        #expect(codex.effort.value == "high")
+        #expect(codex.efforts == ["low", "medium", "high", "xhigh", "ultra", "max"])
+
+        let dshYaml = """
+        llm-pi-ai:
+          providers:
+            deepseek-exec:
+              reasoning: high
+              models:
+              - id: deepseek-flash
+                name: DeepSeek V4.1 Flash (exec/high)
+                reasoningEfforts:
+                  false: null
+                  low: low
+                  high: high
+                  max: max
+        agent-default-model:
+          provider: deepseek-official
+          model: deepseek-flash
+          reasoningEffort: max
+        """
+        try Data(dshYaml.utf8).write(to: root.appendingPathComponent(".dsh/settings.yaml"))
+        let dsh = LocalCLIConfiguration.dsh(home: root, environment: [:])
+        #expect(dsh.model.value == "deepseek-official/deepseek-flash")
+        #expect(dsh.effort.value == "max")
+        #expect(dsh.models.contains(where: { $0.id == "deepseek-official/deepseek-flash" }))
+        #expect(dsh.models.contains(where: { $0.id == "deepseek-exec/deepseek-flash" }))
+        #expect(dsh.efforts.contains("high") && dsh.efforts.contains("max"))
+
+        let agyOutput = "\r⠋ Fetching available models...\rgemini-4-neon-high             Gemini 4 Neon (High)\nclaude-opus-5-5-high\tClaude Opus 5.5 (High)\n"
+        let agyModels = LocalCLICapabilities.parseAntigravityModels(agyOutput)
+        #expect(agyModels.count == 2)
+        #expect(agyModels[0].id == "gemini-4-neon-high" && agyModels[0].name == "Gemini 4 Neon (High)")
+        #expect(agyModels[1].id == "claude-opus-5-5-high" && agyModels[1].name == "Claude Opus 5.5 (High)")
+        #expect(CLIInstaller.installCommand(for: .antigravity).contains("antigravity.google"))
+        #expect(CLIInstaller.installCommand(for: .piagent).contains("@earendil-works/pi-coding-agent"))
     }
 }

@@ -69,7 +69,23 @@ public struct LocalCLIOptions: Codable, Equatable, Sendable {
     }
     public static var searchDirectories: [String] {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
-        let candidates = (ProcessInfo.processInfo.environment["PATH"] ?? "").split(separator: ":").map(String.init) + [home + "/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]
+        let candidates = (ProcessInfo.processInfo.environment["PATH"] ?? "").split(separator: ":").map(String.init) + [
+            home + "/.local/bin",
+            home + "/.antigravity/bin",
+            home + "/.bun/bin",
+            home + "/.volta/bin",
+            home + "/.npm-global/bin",
+            home + "/Library/pnpm",
+            home + "/.mise/shims",
+            home + "/.asdf/shims",
+            "/Applications/Antigravity.app/Contents/Resources/app/bin",
+            "/opt/homebrew/bin",
+            "/usr/local/bin",
+            "/usr/bin",
+            "/bin",
+            "/usr/sbin",
+            "/sbin",
+        ]
         var seen: Set<String> = []
         return candidates.filter { $0.hasPrefix("/") && seen.insert($0).inserted }
     }
@@ -77,7 +93,13 @@ public struct LocalCLIOptions: Codable, Equatable, Sendable {
     // Keep capability inspection and the launched CLI on the same configuration roots.
     // Credentials and unrelated application environment are never copied or bridged.
     public static func launchEnvironment(inherited: [String: String] = ProcessInfo.processInfo.environment) -> [String: String] {
-        let keys = ["HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "SHELL", "TERM", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "PI_CODING_AGENT_DIR"] + claudeModelEnvironmentKeys
+        let keys = [
+            "HOME", "USER", "LOGNAME", "TMPDIR", "LANG", "LC_ALL", "SHELL", "TERM",
+            "CODEX_HOME", "CLAUDE_CONFIG_DIR", "PI_CODING_AGENT_DIR", "DSH_HOME",
+            "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME",
+            "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
+            "http_proxy", "https_proxy", "all_proxy", "no_proxy", "SSL_CERT_FILE",
+        ] + claudeModelEnvironmentKeys
         var environment = inherited.filter { keys.contains($0.key) }
         environment["PATH"] = searchDirectories.joined(separator: ":")
         return environment
@@ -129,10 +151,14 @@ public struct LocalConversation: Codable, Identifiable, Equatable, Sendable {
 public final class ConversationCatalog: @unchecked Sendable {
     public static let transcriptLimit = 4 * 1_024 * 1_024
     public let namespace: String
-    private let store: DurableStore
+    public let accountID: String?
+    public let scopeID: String
+    public let store: DurableStore
     public init(store: DurableStore, accountID: String?, deviceID: String, recoverInterrupted: Bool = true) throws {
         guard !deviceID.isEmpty else { throw WorkbenchError.invalid("Conversation device scope is required") }
         self.store = store
+        self.accountID = accountID
+        self.scopeID = deviceID
         let scope = try JSONEncoder().encode([accountID ?? "local", deviceID]).base64EncodedString()
         namespace = "conversations:" + scope
         if recoverInterrupted {
@@ -140,6 +166,40 @@ public final class ConversationCatalog: @unchecked Sendable {
                 record.state = .interrupted; try save(record)
             }
         }
+    }
+    /// Non-destructively copy conversations from prior device-bound namespaces of the
+    /// same signed-in account into this stable installation-bound catalog so re-login
+    /// never hides local history.
+    @discardableResult
+    public func migrateAccountScopes() throws -> Int {
+        guard let accountID, !accountID.isEmpty else { return 0 }
+        let existingIDs = Set((try all()).map(\.id))
+        var migrated = 0
+        for candidate in try store.documentNamespaces(prefix: "conversations:") {
+            guard candidate != namespace, !candidate.hasSuffix(":messages"), !candidate.hasSuffix(":transcripts") else { continue }
+            let isNativeImport = candidate.hasSuffix(":native-history")
+            let rootNamespace = isNativeImport ? String(candidate.dropLast(":native-history".count)) : candidate
+            guard rootNamespace != namespace else { continue }
+            let encoded = String(rootNamespace.dropFirst("conversations:".count))
+            guard let raw = Data(base64Encoded: encoded),
+                  let pair = try? JSONDecoder().decode([String].self, from: raw),
+                  pair.count == 2, pair[0] == accountID, pair[1] != scopeID else { continue }
+            for var item in try store.all(LocalConversation.self, namespace: candidate) where !existingIDs.contains(item.id) {
+                if item.state == .running { item.state = .interrupted }
+                let targetNS = storageNamespace(item)
+                try store.transaction {
+                    try store.put(item, namespace: targetNS, key: item.id)
+                    if let messages = try store.get(Data.self, namespace: candidate + ":messages", key: item.id) {
+                        try store.put(messages, namespace: targetNS + ":messages", key: item.id)
+                    }
+                    if let transcript = try store.get(Data.self, namespace: candidate + ":transcripts", key: item.id) {
+                        try store.put(transcript, namespace: targetNS + ":transcripts", key: item.id)
+                    }
+                }
+                migrated += 1
+            }
+        }
+        return migrated
     }
     public func all() throws -> [LocalConversation] {
         let original = try store.all(LocalConversation.self, namespace: namespace)

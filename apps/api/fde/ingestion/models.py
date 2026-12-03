@@ -1,4 +1,4 @@
-from sqlalchemy import String, Text
+from sqlalchemy import Boolean, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -44,3 +44,19 @@ class DerivedArtifact(Entity, Base):
     kind: Mapped[str] = mapped_column(String(30))
     storage_key: Mapped[str] = mapped_column(Text)
     state: Mapped[str] = mapped_column(String(20), default="active")
+
+
+class OcrPageCheckpoint(Entity, Base):
+    """Durable page-level OCR checkpoint so multi-page retries never redo completed pages."""
+    __tablename__ = "ocr_page_checkpoints"
+    __table_args__ = (
+        UniqueConstraint("version_id", "provider", "model", "page", name="ocr_page_checkpoint_key"),
+        {"schema": "ingestion"},
+    )
+    version_id: Mapped[str] = mapped_column(String(36), index=True)
+    provider: Mapped[str] = mapped_column(String(100))
+    model: Mapped[str] = mapped_column(String(255))
+    page: Mapped[int] = mapped_column(Integer)
+    spans: Mapped[list] = mapped_column(JSONB, default=list)
+    output_json: Mapped[dict] = mapped_column(JSONB, default=dict)
+    is_fixture: Mapped[bool] = mapped_column(Boolean, default=False)

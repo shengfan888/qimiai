@@ -49,9 +49,13 @@ class SearchEntry(Entity, Base):
 
 class SemanticVector(Entity, Base):
     __tablename__ = "semantic_vectors"
-    __table_args__ = {"schema": "search"}
+    __table_args__ = (
+        Index("ix_search_semantic_vectors_version_ordinal", "generation_id", "version_id", "ordinal"),
+        {"schema": "search"},
+    )
     version_id: Mapped[str] = mapped_column(String(36), index=True)
     generation_id: Mapped[str | None] = mapped_column(String(36), index=True)
+    ordinal: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     content_sha256: Mapped[str | None] = mapped_column(String(64))
     model: Mapped[str] = mapped_column(String(255))
     provider: Mapped[str] = mapped_column(String(100))

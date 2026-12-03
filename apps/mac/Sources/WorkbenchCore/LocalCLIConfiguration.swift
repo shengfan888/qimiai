@@ -13,6 +13,14 @@ enum LocalCLIConfiguration {
     struct Codex {
         var model = LocalCLICapabilities.Setting(source: "cli-default-unresolved")
         var effort = LocalCLICapabilities.Setting(source: "cli-default-unresolved")
+        var efforts: [String] = []
+        var incomplete = false
+    }
+    struct DSH {
+        var model = LocalCLICapabilities.Setting(source: "cli-default-unresolved")
+        var effort = LocalCLICapabilities.Setting(source: "cli-default-unresolved")
+        var models: [LocalCLICapabilities.Model] = []
+        var efforts: [String] = []
         var incomplete = false
     }
     static let fileLimit = 1_048_576
@@ -91,14 +99,36 @@ enum LocalCLIConfiguration {
             if let mapped = text(env["ANTHROPIC_DEFAULT_\(alias.uppercased())_MODEL"]) { result.aliases[alias] = mapped }
         }
         let selected = result.model.value.flatMap { result.aliases[$0] ?? $0 }
+        var seenExtra = Set(result.extraModels.map(\.id))
+        var fallbackModelSetting: (id: String, effort: String?, source: String)?
         for (values, source) in layers {
+            if source == "claude-user-settings", let modelSettings = values["modelSettings"]?.object {
+                for key in modelSettings.keys.sorted() {
+                    guard let id = text(key) else { continue }
+                    let entryEffort = effort(modelSettings[key]?.object?["effortLevel"]?.string)
+                    if seenExtra.insert(id).inserted {
+                        result.extraModels.append(.init(id: id, name: id, efforts: nil, defaultEffort: entryEffort))
+                    }
+                    if fallbackModelSetting == nil {
+                        fallbackModelSetting = (id: id, effort: entryEffort, source: source)
+                    }
+                }
+            }
             let perModel = selected.flatMap { values["modelSettings"]?.object?[$0]?.object?["effortLevel"]?.string }
             if let level = effort(perModel ?? values["effortLevel"]?.string) { result.effort = .init(value: level, source: source) }
+        }
+        if result.model.value == nil, let fallback = fallbackModelSetting {
+            result.model = .init(value: fallback.id, source: fallback.source)
+            if result.effort.value == nil, let level = fallback.effort {
+                result.effort = .init(value: level, source: fallback.source)
+            }
+        } else if result.effort.value == nil, let fallback = fallbackModelSetting, let level = fallback.effort {
+            result.effort = .init(value: level, source: fallback.source)
         }
         if let level = effort(env["CLAUDE_CODE_EFFORT_LEVEL"]) {
             result.effort = .init(value: level, source: envSources["CLAUDE_CODE_EFFORT_LEVEL"] ?? "claude-environment")
         }
-        if let id = text(env["ANTHROPIC_CUSTOM_MODEL_OPTION"]) {
+        if let id = text(env["ANTHROPIC_CUSTOM_MODEL_OPTION"]), seenExtra.insert(id).inserted {
             result.extraModels.append(.init(id: id, name: text(env["ANTHROPIC_CUSTOM_MODEL_OPTION_NAME"], limit: 512) ?? id, efforts: nil))
         }
         return result
@@ -120,6 +150,142 @@ enum LocalCLIConfiguration {
             }
             if let model = text(selected["model"]) { result.model = .init(value: model, source: source) }
             if let level = effort(selected["model_reasoning_effort"]) { result.effort = .init(value: level, source: source) }
+            if let rawList = tables["desktop"]?["enabled-reasoning-efforts"] {
+                result.efforts = rawList.split(separator: ",").compactMap { effort(String($0)) }
+            }
+        } catch { result.incomplete = true }
+        return result
+    }
+
+    static func dsh(home: URL = FileManager.default.homeDirectoryForCurrentUser, environment: [String: String] = LocalCLIOptions.launchEnvironment()) -> DSH {
+        var result = DSH()
+        let root = configurationRoot("DSH_HOME", fallback: ".dsh", home: home, environment: environment)
+        do {
+            guard let bytes = try data(at: root.appendingPathComponent("settings.yaml")),
+                  let contents = String(data: bytes, encoding: .utf8) else { return result }
+            var section = ""
+            var currentProvider: String?
+            var inProviders = false
+            var inModels = false
+            var inEfforts = false
+            var currentModelID: String?
+            var currentModelName: String?
+            var currentModelEfforts: [String] = []
+            var defaultProvider: String?
+            var defaultModel: String?
+            var defaultEffort: String?
+            var seenModels: Set<String> = []
+            var seenEfforts: Set<String> = []
+
+            func cleanYAMLValue(_ raw: String) -> String {
+                var val = raw.trimmingCharacters(in: .whitespaces)
+                if let commentIdx = val.range(of: " #") { val = String(val[..<commentIdx.lowerBound]).trimmingCharacters(in: .whitespaces) }
+                if (val.hasPrefix("\"") && val.hasSuffix("\"")) || (val.hasPrefix("'") && val.hasSuffix("'")) {
+                    val = String(val.dropFirst().dropLast())
+                }
+                return val.trimmingCharacters(in: .whitespaces)
+            }
+            func flushCurrentModel() {
+                guard let id = currentModelID else { return }
+                let fullID = currentProvider.map { "\($0)/\(id)" } ?? id
+                let displayName = currentModelName ?? fullID
+                let validEfforts = currentModelEfforts.filter { !$0.isEmpty }
+                if seenModels.insert(fullID).inserted {
+                    result.models.append(.init(id: fullID, name: displayName, efforts: validEfforts.isEmpty ? nil : validEfforts))
+                }
+                for e in validEfforts where seenEfforts.insert(e).inserted { result.efforts.append(e) }
+                currentModelID = nil; currentModelName = nil; currentModelEfforts = []
+            }
+
+            for rawLine in contents.components(separatedBy: .newlines) {
+                let trimmed = rawLine.trimmingCharacters(in: .whitespaces)
+                if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
+                let indent = rawLine.prefix { $0 == " " }.count
+                if indent == 0 {
+                    flushCurrentModel()
+                    inProviders = false; inModels = false; inEfforts = false; currentProvider = nil
+                    if let colon = trimmed.firstIndex(of: ":") {
+                        section = String(trimmed[..<colon]).trimmingCharacters(in: .whitespaces)
+                    }
+                    continue
+                }
+                if section == "agent-default-model" {
+                    guard let colon = trimmed.firstIndex(of: ":") else { continue }
+                    let key = String(trimmed[..<colon]).trimmingCharacters(in: .whitespaces)
+                    let val = cleanYAMLValue(String(trimmed[trimmed.index(after: colon)...]))
+                    if key == "provider" { defaultProvider = text(val) }
+                    else if key == "model" { defaultModel = text(val) }
+                    else if key == "reasoningEffort" { defaultEffort = effort(val) }
+                } else if section == "llm-pi-ai" {
+                    if indent == 2 && trimmed == "providers:" {
+                        inProviders = true; continue
+                    }
+                    guard inProviders else { continue }
+                    if indent == 4 && trimmed.hasSuffix(":") {
+                        flushCurrentModel()
+                        inModels = false; inEfforts = false
+                        currentProvider = text(String(trimmed.dropLast()))
+                        continue
+                    }
+                    if indent == 6 && !trimmed.hasPrefix("- ") {
+                        if trimmed == "models:" {
+                            flushCurrentModel()
+                            inModels = true; inEfforts = false
+                        } else {
+                            flushCurrentModel()
+                            inModels = false; inEfforts = false
+                            if trimmed.hasPrefix("reasoning:"), let colon = trimmed.firstIndex(of: ":") {
+                                let val = cleanYAMLValue(String(trimmed[trimmed.index(after: colon)...]))
+                                if let e = effort(val), seenEfforts.insert(e).inserted { result.efforts.append(e) }
+                            }
+                        }
+                        continue
+                    }
+                    guard inModels else { continue }
+                    if trimmed.hasPrefix("- ") {
+                        flushCurrentModel()
+                        inEfforts = false
+                        let rest = String(trimmed.dropFirst(2))
+                        if let colon = rest.firstIndex(of: ":") {
+                            let key = String(rest[..<colon]).trimmingCharacters(in: .whitespaces)
+                            let val = cleanYAMLValue(String(rest[rest.index(after: colon)...]))
+                            if key == "id" { currentModelID = text(val) }
+                            else if key == "name" { currentModelName = text(val, limit: 512) }
+                        }
+                    } else if indent == 8 {
+                        if trimmed == "reasoningEfforts:" {
+                            inEfforts = true
+                        } else {
+                            inEfforts = false
+                            if let colon = trimmed.firstIndex(of: ":") {
+                                let key = String(trimmed[..<colon]).trimmingCharacters(in: .whitespaces)
+                                let val = cleanYAMLValue(String(trimmed[trimmed.index(after: colon)...]))
+                                if key == "id" { currentModelID = text(val) }
+                                else if key == "name" { currentModelName = text(val, limit: 512) }
+                            }
+                        }
+                    } else if inEfforts && indent >= 10 {
+                        if let colon = trimmed.firstIndex(of: ":") {
+                            let val = cleanYAMLValue(String(trimmed[trimmed.index(after: colon)...]))
+                            if val != "null" && val != "~" && val != "false", let e = effort(val) {
+                                currentModelEfforts.append(e)
+                            }
+                        }
+                    }
+                }
+            }
+            flushCurrentModel()
+            if let model = defaultModel {
+                let fullDefault = defaultProvider.map { "\($0)/\(model)" } ?? model
+                result.model = .init(value: fullDefault, source: "dsh-user-settings")
+                if seenModels.insert(fullDefault).inserted {
+                    result.models.insert(.init(id: fullDefault, name: "\(model)（\(defaultProvider ?? "默认")）", efforts: result.efforts.isEmpty ? nil : result.efforts, defaultEffort: defaultEffort), at: 0)
+                }
+            }
+            if let e = defaultEffort {
+                result.effort = .init(value: e, source: "dsh-user-settings")
+                if seenEfforts.insert(e).inserted { result.efforts.append(e) }
+            }
         } catch { result.incomplete = true }
         return result
     }
@@ -179,6 +345,12 @@ enum LocalCLIConfiguration {
             let rawValue = line[line.index(after: equals)...].trimmingCharacters(in: .whitespaces)
             if (rawValue.hasPrefix("[") && !rawValue.contains("]")) || (rawValue.hasPrefix("{") && !rawValue.contains("}")) {
                 throw WorkbenchError.invalid("Unsupported multiline CLI configuration")
+            }
+            if table == "desktop" && key == "enabled-reasoning-efforts" && rawValue.hasPrefix("[") && rawValue.hasSuffix("]") {
+                let inner = String(rawValue.dropFirst().dropLast())
+                let parsed = inner.split(separator: ",").compactMap { try? quotedScalar(String($0).trimmingCharacters(in: .whitespaces)) }
+                if !parsed.isEmpty { tables[table, default: [:]][key] = parsed.joined(separator: ",") }
+                continue
             }
             guard ["model", "model_reasoning_effort", "profile"].contains(key), table.isEmpty || table.hasPrefix("profiles.") else { continue }
             let value = try quotedScalar(rawValue)

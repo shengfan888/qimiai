@@ -40,6 +40,38 @@ public final class LocalMaterialCatalog: @unchecked Sendable {
         try FileDurability.makePrivateDirectory(self.directory)
     }
     public func all() throws -> [LocalMaterial] { try store.all(LocalMaterial.self, namespace: namespace).sorted { $0.updatedAt > $1.updatedAt } }
+    /// Non-destructively copy materials from prior device-bound namespaces of the
+    /// same account into this stable installation-bound catalog so re-login never
+    /// hides locally saved notes or files.
+    @discardableResult
+    public func migrateAccountScopes(accountID: String, rootDirectory: URL) throws -> Int {
+        guard cloudScope, !accountID.isEmpty else { return 0 }
+        let existingIDs = Set((try all()).map(\.id))
+        var migrated = 0
+        for candidate in try store.documentNamespaces(prefix: "materials:conversations:") {
+            guard candidate != namespace, !candidate.contains(":outbox"), !candidate.contains(":capture-") else { continue }
+            let scopeString = String(candidate.dropFirst("materials:".count))
+            guard scopeString.hasPrefix("conversations:") else { continue }
+            let encoded = String(scopeString.dropFirst("conversations:".count))
+            guard let raw = Data(base64Encoded: encoded),
+                  let pair = try? JSONDecoder().decode([String].self, from: raw),
+                  pair.count == 2, pair[0] == accountID else { continue }
+            let legacyDigest = SHA256.hash(data: Data(scopeString.utf8)).map { String(format: "%02x", $0) }.joined()
+            let legacyDir = rootDirectory.appendingPathComponent(legacyDigest, isDirectory: true)
+            for item in try store.all(LocalMaterial.self, namespace: candidate) where !existingIDs.contains(item.id) {
+                let sourceFile = legacyDir.appendingPathComponent(item.storageName)
+                guard FileManager.default.fileExists(atPath: sourceFile.path) else { continue }
+                let destination = try url(item)
+                try FileDurability.makePrivateDirectory(destination.deletingLastPathComponent())
+                if !FileManager.default.fileExists(atPath: destination.path) {
+                    try FileManager.default.copyItem(at: sourceFile, to: destination)
+                }
+                try store.put(item, namespace: namespace, key: item.id)
+                migrated += 1
+            }
+        }
+        return migrated
+    }
     public func contains(_ id: String) throws -> Bool {
         try Identifiers.requireUUID7(id)
         return try store.get(LocalMaterial.self, namespace: namespace, key: id) != nil

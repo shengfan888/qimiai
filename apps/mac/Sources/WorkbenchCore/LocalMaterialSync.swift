@@ -6,6 +6,9 @@ public actor LocalMaterialSync {
         let createKey: String
         let editKey: String
         let assignKey: String
+        var createBody: Data?
+        var editBody: Data?
+        var assignBody: Data?
         var staged: StagedFile?
         var uploadedVersion: JSONValue?
         var cloudID: String?
@@ -13,6 +16,26 @@ public actor LocalMaterialSync {
         var created: Bool
         var edited: Bool
         var assigned: Bool
+        var attempts: Int?
+        var retryAfter: Date?
+    }
+    private static func isPermanentFailure(_ error: Error) -> Bool {
+        switch error {
+        case WorkbenchError.http(let status, let code):
+            guard (400..<500).contains(status) else { return false }
+            if [401, 408, 425, 429].contains(status) { return false }
+            if ["transaction_conflict", "idempotency_in_flight"].contains(code) { return false }
+            return true
+        case WorkbenchError.invalid:
+            return true
+        default:
+            return false
+        }
+    }
+    private static func stableEncode(_ value: JSONValue) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(value)
     }
     private let catalog: LocalMaterialCatalog
     private let client: BackendClient
@@ -25,17 +48,31 @@ public actor LocalMaterialSync {
     public func synchronize() async throws {
         guard !running else { return }; running = true; defer { running = false }
         var firstFailure: Error?
+        let outboxNS = catalog.namespace + ":outbox"
+        let now = Date()
         for material in try catalog.all() where ["pending", "error"].contains(material.syncState) && material.kind != "capture" && material.syncBlocked != true {
+            if let existing = try catalog.store.get(Pending.self, namespace: outboxNS, key: material.id),
+               let retryAfter = existing.retryAfter, retryAfter > now {
+                continue
+            }
             do { try await synchronize(material) }
             catch {
+                let permanent = Self.isPermanentFailure(error)
                 try catalog.store.transaction {
                     var current = try catalog.record(material.id)
                     if current.revision == material.revision {
                         current.syncState = "error"
-                        if case WorkbenchError.http(let status, _) = error, (400..<500).contains(status) { current.syncBlocked = true }
-                        if case WorkbenchError.invalid = error { current.syncBlocked = true }
+                        if permanent { current.syncBlocked = true }
                         try catalog.store.put(current, namespace: catalog.namespace, key: current.id)
-                        if current.syncBlocked == true { try catalog.store.put(material.revision, namespace: catalog.namespace + ":outbox:blocked", key: material.id) }
+                        if current.syncBlocked == true {
+                            try catalog.store.put(material.revision, namespace: catalog.namespace + ":outbox:blocked", key: material.id)
+                        } else if var pending = try catalog.store.get(Pending.self, namespace: outboxNS, key: material.id) {
+                            let tries = (pending.attempts ?? 0) + 1
+                            pending.attempts = tries
+                            let delay = min(300.0, pow(2.0, Double(min(tries, 8))))
+                            pending.retryAfter = Date().addingTimeInterval(delay)
+                            try catalog.store.put(pending, namespace: outboxNS, key: material.id)
+                        }
                     }
                 }
                 if case WorkbenchError.http(let status, _) = error, status == 401 { throw error }
@@ -72,42 +109,63 @@ public actor LocalMaterialSync {
             guard (note?.count ?? 0) <= 100_000 else { throw WorkbenchError.unavailable("笔记超过云端 100000 字符上限，完整内容仍保存在本机") }
         }
         if !value.created {
-            var body: [String: JSONValue] = ["title": .string(String(snapshot.title.prefix(255))), "source_kind": .string(snapshot.kind == "note" ? "manual_chat" : "manual_upload"), "source_reference": .string("local:" + snapshot.id), "source_time": .string(ISO8601DateFormatter().string(from: snapshot.createdAt)), "completeness": .string("complete")]
-            var metadata: [String: JSONValue] = ["local_material_id": .string(snapshot.id)]
-            if let source = snapshot.sourceReference { metadata["source_reference"] = .string(source) }
-            if let source = snapshot.sourceURL { metadata["source_url"] = .string(source) }
-            if let note { metadata["note"] = .string(note) }
-            body["metadata"] = .object(metadata)
-            if snapshot.kind == "file" {
-                if value.staged == nil {
-                    value.staged = try StableStaging.stage(root: catalog.directory, relativePath: snapshot.storageName, stagingDirectory: catalog.directory.appendingPathComponent("staging"), maximumBytes: 512 * 1024 * 1024); try persist()
+            let wireBytes: Data
+            if let savedBytes = value.createBody {
+                wireBytes = savedBytes
+            } else {
+                var body: [String: JSONValue] = ["title": .string(String(snapshot.title.prefix(255))), "source_kind": .string(snapshot.kind == "note" ? "manual_chat" : "manual_upload"), "source_reference": .string("local:" + snapshot.id), "source_time": .string(ISO8601DateFormatter().string(from: snapshot.createdAt)), "completeness": .string("complete")]
+                var metadata: [String: JSONValue] = ["local_material_id": .string(snapshot.id)]
+                if let source = snapshot.sourceReference { metadata["source_reference"] = .string(source) }
+                if let source = snapshot.sourceURL { metadata["source_url"] = .string(source) }
+                if let note { metadata["note"] = .string(note) }
+                body["metadata"] = .object(metadata)
+                if snapshot.kind == "file" {
+                    if value.staged == nil {
+                        value.staged = try StableStaging.stage(root: catalog.directory, relativePath: snapshot.storageName, stagingDirectory: catalog.directory.appendingPathComponent("staging"), maximumBytes: 512 * 1024 * 1024); try persist()
+                    }
+                    let uploaded: JSONValue
+                    if let version = value.uploadedVersion { uploaded = version }
+                    else { uploaded = try await upload.upload(value.staged!, to: UploadDestination(mediaType: snapshot.mimeType)); value.uploadedVersion = uploaded; try persist() }
+                    try catalog.store.transaction {
+                        var current = try catalog.record(material.id); current.cloudVersion = uploaded
+                        try catalog.store.put(current, namespace: catalog.namespace, key: current.id)
+                    }
+                    guard let versionID = uploaded.object?["id"]?.string else { throw WorkbenchError.invalid("Missing uploaded version") }
+                    body["asset_version_id"] = .string(versionID)
                 }
-                let uploaded: JSONValue
-                if let version = value.uploadedVersion { uploaded = version }
-                else { uploaded = try await upload.upload(value.staged!, to: UploadDestination(mediaType: snapshot.mimeType)); value.uploadedVersion = uploaded; try persist() }
-                try catalog.store.transaction {
-                    var current = try catalog.record(material.id); current.cloudVersion = uploaded
-                    try catalog.store.put(current, namespace: catalog.namespace, key: current.id)
-                }
-                guard let versionID = uploaded.object?["id"]?.string else { throw WorkbenchError.invalid("Missing uploaded version") }
-                body["asset_version_id"] = .string(versionID)
+                wireBytes = try Self.stableEncode(.object(body))
+                value.createBody = wireBytes; try persist()
             }
-            let response = try await client.request(JSONValue.self, method: "POST", path: ["inbox"], body: .object(body), idempotencyKey: value.createKey).value
+            let response = try await client.request(JSONValue.self, method: "POST", path: ["inbox"], encodedBody: wireBytes, idempotencyKey: value.createKey).value
             guard let id = response.object?["id"]?.string, let revision = response.object?["revision"]?.integer else { throw WorkbenchError.invalid("Inbox response") }
-            value.cloudID = id; value.cloudRevision = Int(revision); value.created = true; value.edited = true; try persist()
+            value.cloudID = id; value.cloudRevision = Int(revision); value.created = true; value.edited = true; value.attempts = 0; value.retryAfter = nil; try persist()
         }
         guard let cloudID = value.cloudID, let cloudRevision = value.cloudRevision else { throw WorkbenchError.invalid("Missing material cloud checkpoint") }
         if !value.edited {
-            var body: [String: JSONValue] = ["title": .string(String(snapshot.title.prefix(255)))]
-            if let note { body["note"] = .string(note) }
-            let response = try await client.request(JSONValue.self, method: "PATCH", path: ["inbox", cloudID], body: .object(body), idempotencyKey: value.editKey, ifMatch: String(cloudRevision)).value
+            let wireBytes: Data
+            if let savedBytes = value.editBody {
+                wireBytes = savedBytes
+            } else {
+                var body: [String: JSONValue] = ["title": .string(String(snapshot.title.prefix(255)))]
+                if let note { body["note"] = .string(note) }
+                wireBytes = try Self.stableEncode(.object(body))
+                value.editBody = wireBytes; try persist()
+            }
+            let response = try await client.request(JSONValue.self, method: "PATCH", path: ["inbox", cloudID], encodedBody: wireBytes, idempotencyKey: value.editKey, ifMatch: String(cloudRevision)).value
             guard let revision = response.object?["revision"]?.integer else { throw WorkbenchError.invalid("Inbox edit response") }
-            value.cloudRevision = Int(revision); value.edited = true; try persist()
+            value.cloudRevision = Int(revision); value.edited = true; value.attempts = 0; value.retryAfter = nil; try persist()
         }
         if !value.assigned {
-            let response = try await client.request(JSONValue.self, method: "POST", path: ["inbox", cloudID, "assign"], body: .object(["project_id": snapshot.projectID.map(JSONValue.string) ?? .null]), idempotencyKey: value.assignKey, ifMatch: String(value.cloudRevision!)).value
+            let wireBytes: Data
+            if let savedBytes = value.assignBody {
+                wireBytes = savedBytes
+            } else {
+                wireBytes = try Self.stableEncode(.object(["project_id": snapshot.projectID.map(JSONValue.string) ?? .null]))
+                value.assignBody = wireBytes; try persist()
+            }
+            let response = try await client.request(JSONValue.self, method: "POST", path: ["inbox", cloudID, "assign"], encodedBody: wireBytes, idempotencyKey: value.assignKey, ifMatch: String(value.cloudRevision!)).value
             guard let revision = response.object?["revision"]?.integer else { throw WorkbenchError.invalid("Inbox assignment response") }
-            value.cloudRevision = Int(revision); value.assigned = true; try persist()
+            value.cloudRevision = Int(revision); value.assigned = true; value.attempts = 0; value.retryAfter = nil; try persist()
         }
         try catalog.store.transaction {
             var current = try catalog.record(material.id)

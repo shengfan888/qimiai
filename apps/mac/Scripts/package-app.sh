@@ -60,15 +60,15 @@ else:
         raise SystemExit('Explicit object storage host allowlist must contain comma-separated hostnames only')
 root = pathlib.Path(output) / 'FDEWorkbench.app'
 info = {'CFBundleName': 'FDE Workbench', 'CFBundleDisplayName': 'FDE Workbench', 'CFBundleIdentifier': main,
-        'CFBundleExecutable': 'FDEWorkbench', 'CFBundlePackageType': 'APPL', 'CFBundleVersion': '7',
-        'CFBundleShortVersionString': '0.6.0', 'LSMinimumSystemVersion': '15.0', 'NSHighResolutionCapable': True,
+        'CFBundleExecutable': 'FDEWorkbench', 'CFBundlePackageType': 'APPL', 'CFBundleVersion': '8',
+        'CFBundleShortVersionString': '0.7.0', 'LSMinimumSystemVersion': '15.0', 'NSHighResolutionCapable': True,
         'CFBundleURLTypes': [{'CFBundleURLName': main + '.execution', 'CFBundleURLSchemes': ['fdewb', 'fde-workbench']}],
         'FDEDevelopment': not production, 'FDEWebOrigin': web, 'FDEBackendOrigin': backend,
         'FDEAgentBundleID': agent, 'FDEObjectHosts': object_hosts,
         'NSMicrophoneUsageDescription': 'Record the microphone you explicitly select in FDE Workbench.',
         'NSCameraUsageDescription': 'Record the camera you explicitly select in FDE Workbench.'}
 agent_info = {'CFBundleName': 'FDE Workbench Agent', 'CFBundleIdentifier': agent, 'CFBundleExecutable': 'fde-agent',
-              'CFBundlePackageType': 'APPL', 'CFBundleVersion': '7', 'CFBundleShortVersionString': '0.6.0',
+              'CFBundlePackageType': 'APPL', 'CFBundleVersion': '8', 'CFBundleShortVersionString': '0.7.0',
               'LSMinimumSystemVersion': '15.0', 'LSUIElement': True,
               'NSMicrophoneUsageDescription': 'Record the microphone you explicitly select in FDE Workbench.',
               'NSCameraUsageDescription': 'Record the camera you explicitly select in FDE Workbench.'}

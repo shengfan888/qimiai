@@ -44,8 +44,8 @@ struct ConversationSyncRejection: Codable {
     static func permanent(_ error: Error) -> Self? {
         switch error {
         case WorkbenchError.http(let status, let code):
-            guard (400..<500).contains(status), ![401, 408, 429].contains(status),
-                  code != "transaction_conflict" else { return nil }
+            guard (400..<500).contains(status), ![401, 408, 425, 429].contains(status),
+                  code != "transaction_conflict", code != "idempotency_in_flight" else { return nil }
             return .init(status: status, code: code)
         case WorkbenchError.conflict(let message), WorkbenchError.invalid(let message):
             return .init(status: nil, code: message)
@@ -149,10 +149,8 @@ enum ConversationTurnPlanner {
         guard state.sequence < Int64.max else { throw WorkbenchError.conflict("同步序号已用尽；本机历史仍保留") }
         let currentMetadata = metadata(record)
         if let old = state.metadata?.object, let current = currentMetadata.object {
-            let oldProject = old["project_id"]?.string?.lowercased()
-            let currentProject = current["project_id"]?.string?.lowercased()
-            guard old["agent"] == current["agent"], oldProject == currentProject else {
-                throw WorkbenchError.conflict("云端会话的执行框架和项目归属不可更改；本机修改与已同步历史仍保留")
+            guard old["agent"] == current["agent"] else {
+                throw WorkbenchError.conflict("云端会话的执行框架不可更改；本机修改与已同步历史仍保留")
             }
         }
         guard document.messages.count >= state.messages.count,

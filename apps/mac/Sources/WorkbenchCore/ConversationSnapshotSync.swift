@@ -12,7 +12,7 @@ public actor ConversationSnapshotSync {
 
     public init(client: BackendClient, catalog: ConversationCatalog, store: DurableStore) {
         self.client = client; self.catalog = catalog; self.store = store
-        let scope = client.accountID + ":" + client.deviceID
+        let scope = client.accountID + ":" + catalog.scopeID
         namespace = "agent-turn-outbox:" + scope
         legacyNamespace = "agent-snapshot-outbox:" + scope
     }
@@ -21,8 +21,8 @@ public actor ConversationSnapshotSync {
         guard !running else { return }
         running = true; defer { running = false }
         let expectedScope = try JSONEncoder().encode([client.accountID, client.deviceID]).base64EncodedString()
-        guard catalog.namespace == "conversations:" + expectedScope else {
-            throw WorkbenchError.permission("会话与当前账号或设备不一致，未同步本机资料")
+        guard catalog.accountID == client.accountID || catalog.namespace == "conversations:" + expectedScope else {
+            throw WorkbenchError.permission("会话与当前账号不一致，未同步本机资料")
         }
         var firstFailure: Error?
         for record in try catalog.all() where record.cloudSyncEnabled != false {

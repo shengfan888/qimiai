@@ -80,9 +80,7 @@ def query(db, actor, query_text, *, project_id=None, limit=20, after=None):
     base = select(SearchEntry, IndexGeneration.name.label("index_version")).join(
         IndexGeneration, IndexGeneration.id == SearchEntry.generation_id
     ).where(permitted_condition, IndexGeneration.state == "active",
-            SearchEntry.version_id.in_(search_visibility_query(actor, permitted)))
-    if project_id:
-        base = base.where(SearchEntry.project_id == project_id)
+            SearchEntry.version_id.in_(search_visibility_query(actor, permitted, project_id=project_id)))
     # MATERIALIZED ensures permission filtering is the relation ranked and truncated.
     authorized = base.cte("authorized_search").prefix_with("MATERIALIZED")
     tsquery = func.plainto_tsquery("simple", tokenize(query_text))
@@ -177,14 +175,20 @@ def reindex(db, actor, project_id, name, *, config=None):
                     result_id=selected.get("result_id"))
         source = row.source_manifest[version["id"]]
         for model in config["embeddings"]:
-            previous = db.scalar(select(SemanticVector).where(
+            latest_gen_id = db.scalar(select(SemanticVector.generation_id).where(
                 SemanticVector.version_id == version["id"], SemanticVector.content_sha256 == source["sha256"],
                 SemanticVector.provider == model["provider"], SemanticVector.model == model["model"],
                 SemanticVector.dimensions == model["dimensions"]).order_by(SemanticVector.created_at.desc()).limit(1))
-            if previous:
-                db.add(SemanticVector(generation_id=row.id, version_id=version["id"], content_sha256=source["sha256"],
-                       provider=model["provider"], model=model["model"], dimensions=model["dimensions"],
-                       index_version=row.name, embedding=list(previous.embedding)))
+            if latest_gen_id:
+                previous_rows = db.scalars(select(SemanticVector).where(
+                    SemanticVector.generation_id == latest_gen_id,
+                    SemanticVector.version_id == version["id"], SemanticVector.content_sha256 == source["sha256"],
+                    SemanticVector.provider == model["provider"], SemanticVector.model == model["model"],
+                    SemanticVector.dimensions == model["dimensions"]).order_by(SemanticVector.ordinal)).all()
+                for previous in previous_rows:
+                    db.add(SemanticVector(generation_id=row.id, version_id=version["id"], ordinal=previous.ordinal,
+                           content_sha256=source["sha256"], provider=model["provider"], model=model["model"],
+                           dimensions=model["dimensions"], index_version=row.name, embedding=list(previous.embedding)))
     _refresh_readiness(db, row)
     return generation_dict(row)
 
@@ -237,13 +241,15 @@ def generation_source(db, actor, generation_id, version_id):
             "generation_id": row.id, "config": _config(row.config_json)}
 
 
-def index_embedding(db, actor, version_id, provider, model, embedding, *, generation_id=None, expected_hash=None):
+def index_embedding(db, actor, version_id, provider, model, embedding, *, generation_id=None, expected_hash=None, ordinal=0):
     from fde.assets.service import get_version
 
     if (not isinstance(embedding, list) or not 1 <= len(embedding) <= 8192
             or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) for v in embedding)
             or not any(embedding)):
         raise Problem(422, "embedding_invalid", "Embedding must be finite, nonzero and no more than 8192 dimensions.")
+    if not isinstance(ordinal, int) or ordinal < 0:
+        raise Problem(422, "embedding_ordinal_invalid", "Chunk ordinal must be a non-negative integer.")
     version = get_version(db, actor, version_id)
     generation = db.get(IndexGeneration, generation_id) if generation_id else _generation(db, version)
     if generation is None or generation.scope_key != _scope(version):
@@ -263,9 +269,9 @@ def index_embedding(db, actor, version_id, provider, model, embedding, *, genera
         generation.config_json = {**config, "embeddings": [*config["embeddings"], contract]}
     db.execute(delete(SemanticVector).where(SemanticVector.version_id == version_id,
         SemanticVector.provider == provider, SemanticVector.model == model,
-        SemanticVector.generation_id == generation.id))
+        SemanticVector.generation_id == generation.id, SemanticVector.ordinal == ordinal))
     db.add(SemanticVector(version_id=version_id, provider=provider, model=model,
-        generation_id=generation.id, content_sha256=source["sha256"], dimensions=len(embedding),
+        generation_id=generation.id, ordinal=ordinal, content_sha256=source["sha256"], dimensions=len(embedding),
         index_version=generation.name, embedding=embedding))
     _refresh_readiness(db, generation)
     return generation.name
@@ -280,10 +286,11 @@ def semantic_query(db, actor, project_id, provider, model, embedding, limit=20):
     base = select(SemanticVector.id, SemanticVector.version_id, SemanticVector.embedding,
         SemanticVector.index_version, SearchEntry.asset_id, SearchEntry.title,
         SearchEntry.content, SearchEntry.location).join(SearchEntry,
-        and_(SearchEntry.version_id == SemanticVector.version_id, SearchEntry.generation_id == SemanticVector.generation_id)).join(IndexGeneration,
+        and_(SearchEntry.version_id == SemanticVector.version_id,
+             SearchEntry.generation_id == SemanticVector.generation_id,
+             SearchEntry.ordinal == SemanticVector.ordinal)).join(IndexGeneration,
         IndexGeneration.id == SearchEntry.generation_id).where(
-        SearchEntry.project_id == project_id, SearchEntry.ordinal == 0,
-        SearchEntry.version_id.in_(search_visibility_query(actor, [project_id])),
+        SearchEntry.version_id.in_(search_visibility_query(actor, [project_id], project_id=project_id)),
         SemanticVector.provider == provider, SemanticVector.model == model,
         SemanticVector.dimensions == len(embedding), IndexGeneration.state == "active")
     allowed = base.cte("authorized_vectors").prefix_with("MATERIALIZED")

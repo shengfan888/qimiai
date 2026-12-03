@@ -109,7 +109,15 @@ public enum StructuredCLI {
                 let id = item["id"]?.string ?? UUID().uuidString
                 switch item["type"]?.string {
                 case "agent_message": return [.init("assistant", id: id, text: item["text"]?.string ?? "")]
-                case "command_execution": return [.init("tool", id: id, text: (item["command"]?.string ?? "执行命令") + "\n" + (item["status"]?.string ?? "") + "\n" + String((item["aggregated_output"]?.string ?? "").suffix(16000)))]
+                case "command_execution":
+                    let fullOutput = item["aggregated_output"]?.string ?? ""
+                    let displayedOutput: String
+                    if fullOutput.count > 16000 {
+                        displayedOutput = "[输出过长，仅展示末尾 16,000 字符（原始共 \(fullOutput.count) 字符）]\n" + String(fullOutput.suffix(16000))
+                    } else {
+                        displayedOutput = fullOutput
+                    }
+                    return [.init("tool", id: id, text: (item["command"]?.string ?? "执行命令") + "\n" + (item["status"]?.string ?? "") + "\n" + displayedOutput)]
                 case "file_change":
                     let paths = item["changes"]?.array?.compactMap { $0.object?["path"]?.string }.joined(separator: "\n") ?? ""
                     return [.init("tool", id: id, text: "文件变更\n" + paths)]
@@ -173,7 +181,7 @@ public struct NativeAgentBridgeRequest: Decodable, Sendable {
         guard bytes.count <= 16 * 1024 * 1024 else { throw WorkbenchError.invalid("单次附件不能超过 10 MB") }
         let value = try JSONDecoder().decode(Self.self, from: bytes)
         guard UUID(uuidString: value.id) != nil,
-              ["capabilities", "list", "read", "create", "send", "stop", "rename", "archive", "chooseWorkspace", "chooseFiles", "attachFiles", "listFiles", "readFile", "configure", "openBrowser", "newWindow", "personas", "persona", "refreshContext", "historyList", "historyRead", "historyOpen"].contains(value.op),
+              ["capabilities", "list", "read", "create", "send", "stop", "rename", "archive", "chooseWorkspace", "chooseFiles", "attachFiles", "listFiles", "readFile", "configure", "openBrowser", "newWindow", "personas", "persona", "refreshContext", "historyList", "historyRead", "historyOpen", "installCLI", "installStatus"].contains(value.op),
               (value.text?.utf8.count ?? 0) <= 100_000,
               (value.title?.utf8.count ?? 0) <= 512,
               (value.roleName?.utf8.count ?? 0) <= 200,

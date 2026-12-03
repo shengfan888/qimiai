@@ -8,6 +8,9 @@ private struct ChatMessage: Codable {
     var role: String
     var text: String
     var createdAt = Date()
+    var truncated: Bool? = nil
+    var fullLength: Int? = nil
+    var fullTextPath: String? = nil
 }
 private struct ChatAttachment: Codable {
     var id: String
@@ -23,6 +26,7 @@ private struct ChatDocument: Codable {
     private let catalog: () throws -> ConversationCatalog
     private let changed: () -> Void
     private let backend: () -> BackendClient?
+    private let installer: CLIInstaller
     private var workspaces: [String: URL] = [:]
     private let nativeHistory = NativeSessionHistory()
     private var historySources: [String: NativeSessionSource] = [:]
@@ -47,7 +51,7 @@ private struct ChatDocument: Codable {
     private var documents: [String: ChatDocument] = [:]
     private var generation = 0
     private var browsers: [PreviewBrowser] = []
-    init(catalog: @escaping () throws -> ConversationCatalog, changed: @escaping () -> Void, backend: @escaping () -> BackendClient? = { nil }) { self.catalog = catalog; self.changed = changed; self.backend = backend }
+    init(catalog: @escaping () throws -> ConversationCatalog, changed: @escaping () -> Void, backend: @escaping () -> BackendClient? = { nil }, installer: CLIInstaller = CLIInstaller()) { self.catalog = catalog; self.changed = changed; self.backend = backend; self.installer = installer }
 
     private func json<T: Encodable>(_ value: T) throws -> JSONValue {
         let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601
@@ -140,6 +144,16 @@ private struct ChatDocument: Codable {
             guard browsers.count < 12 else { throw WorkbenchError.unavailable("请先关闭一个网页预览窗口") }
             browsers.append(PreviewBrowser(url: url))
             return .object(["opened": .bool(true)])
+        case "installStatus":
+            let list = await installer.allStatuses()
+            return .object(["items": try json(list)])
+        case "installCLI":
+            if let raw = request.tool, let tool = LocalCLITool(rawValue: raw), tool != .shell {
+                let status = await installer.startInstall(tool)
+                return try json(status)
+            }
+            await installer.ensureAllMissingInBackground()
+            return .object(["items": try json(await installer.allStatuses())])
         case "capabilities":
             guard let tool = LocalCLITool(rawValue: request.tool ?? ""), tool != .shell else { throw WorkbenchError.invalid("请选择受支持的 CLI") }
             let existing = try request.conversationID.map { try record($0) }
@@ -184,6 +198,12 @@ private struct ChatDocument: Codable {
             guard try catalog().namespace == scope else { throw WorkbenchError.permission("账号已变化，未创建会话") }
             if tool == .dsh {
                 let connection = try await dshConnection(saved)
+                if !options.model.isEmpty {
+                    _ = try? await connection.configure(model: options.model)
+                }
+                if !options.effort.isEmpty {
+                    _ = try? await connection.configure(effort: options.effort)
+                }
                 saved.providerSessionID = await connection.metadata()?.sessionID
                 guard try catalog().namespace == scope else { throw WorkbenchError.permission("账号已变化，未创建会话") }
             }
@@ -511,6 +531,22 @@ private struct ChatDocument: Codable {
         let allowed = alert.runModal() == .alertFirstButtonReturn
         return request.options.first { $0.kind == (allowed ? "allow_once" : "reject_once") }?.id
     }
+    private static let inlineMessageLimit = 100_000
+    private func persistFullMessage(_ fullText: String, conversationID: String, messageID: String) -> String? {
+        guard let storeDir = try? catalog().store.url.deletingLastPathComponent() else { return nil }
+        let safeID = SHA256.hash(data: Data(messageID.utf8)).map { String(format: "%02x", $0) }.joined()
+        let dir = storeDir.appendingPathComponent("full-messages", isDirectory: true).appendingPathComponent(conversationID, isDirectory: true)
+        let file = dir.appendingPathComponent(safeID + ".txt")
+        do {
+            try FileDurability.makePrivateDirectory(dir)
+            try FileDurability.writeAtomically(Data(fullText.utf8), to: file)
+            return file.path
+        } catch { return nil }
+    }
+    private func readFullMessage(_ path: String?) -> String? {
+        guard let path else { return nil }
+        return try? String(contentsOfFile: path, encoding: .utf8)
+    }
     private func ingest(_ events: [StructuredCLIEvent], id: String, turnID: String, epoch: Int) {
         guard generation == epoch else { return }
         do {
@@ -523,8 +559,30 @@ private struct ChatDocument: Codable {
                 if event.kind == "error" { failed.insert(id) }
                 guard ["assistant", "assistant_delta", "tool", "error"].contains(event.kind) else { continue }
                 let messageID = turnID + ":" + (event.id.isEmpty ? UUID().uuidString : event.id)
-                var message = ChatMessage(id: messageID, role: event.kind == "assistant_delta" ? "assistant" : event.kind, text: String(event.text.prefix(100_000)))
-                if let index = doc.messages.firstIndex(where: { $0.id == messageID }) { message.createdAt = doc.messages[index].createdAt; if event.kind == "assistant_delta" { message.text = String((doc.messages[index].text + message.text).prefix(100_000)) }; doc.messages[index] = message } else { doc.messages.append(message) }
+                let role = event.kind == "assistant_delta" ? "assistant" : event.kind
+                let existingIndex = doc.messages.firstIndex(where: { $0.id == messageID })
+                let combined: String
+                if let index = existingIndex, event.kind == "assistant_delta" {
+                    let priorFull = readFullMessage(doc.messages[index].fullTextPath) ?? doc.messages[index].text
+                    combined = priorFull + event.text
+                } else {
+                    combined = event.text
+                }
+                var message: ChatMessage
+                if combined.count > Self.inlineMessageLimit {
+                    let fullPath = persistFullMessage(combined, conversationID: id, messageID: messageID)
+                    let notice = "\n\n[正文已超过 \(Self.inlineMessageLimit) 字符（完整共 \(combined.count) 字符），完整原件已保存至本机]"
+                    let preview = String(combined.prefix(Self.inlineMessageLimit - notice.count)) + notice
+                    message = ChatMessage(id: messageID, role: role, text: preview, truncated: true, fullLength: combined.count, fullTextPath: fullPath)
+                } else {
+                    message = ChatMessage(id: messageID, role: role, text: combined)
+                }
+                if let index = existingIndex {
+                    message.createdAt = doc.messages[index].createdAt
+                    doc.messages[index] = message
+                } else {
+                    doc.messages.append(message)
+                }
             }
             if changedSession { try catalog().save(value) }
             documents[id] = doc

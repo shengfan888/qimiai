@@ -14,7 +14,7 @@ export const AGENT_FRAMEWORKS: readonly AgentFramework[] = [
   { id: 'claude', name: 'Claude Code', model: true, efforts: [], permissions: true, hint: '使用本机 Claude 登录与模型配置。' },
   { id: 'codex', name: 'Codex', model: true, efforts: [], permissions: true, hint: '使用本机 Codex 登录与模型配置。' },
   { id: 'antigravity', name: 'Antigravity', model: true, efforts: [], permissions: true, hint: '使用本机 agy；可用推理强度取决于所选模型。' },
-  { id: 'dsh', name: 'DSH', model: false, efforts: [], permissions: true, hint: '当前 DSH 结构化通道尚未兼容本机版本，可先使用本地终端。' },
+  { id: 'dsh', name: 'DSH', model: true, efforts: [], permissions: true, hint: '使用本机 DSH（~/.dsh/settings.yaml）与官方 ACP 通道。' },
   { id: 'piagent', name: 'Pi Agent', model: true, efforts: [], permissions: false, hint: '沿用 Pi 的工具权限与本机配置；这里不额外切换权限。' },
 ];
 export const frameworkFor = (id: string) => AGENT_FRAMEWORKS.find(item => item.id === id);

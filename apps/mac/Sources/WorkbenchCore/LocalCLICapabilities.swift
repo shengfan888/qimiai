@@ -26,7 +26,7 @@ public struct LocalCLICapabilities: Codable, Sendable {
         let executable = try? LocalCLIOptions(tool: tool).executable()
         var result = Self(tool: tool.rawValue, installed: executable != nil,
                           model: .init(source: "cli-default-unresolved"), effort: .init(source: "cli-default-unresolved"), models: [], efforts: [],
-                          canSelectModel: tool != .dsh && tool != .shell, canSelectEffort: tool != .dsh && tool != .shell,
+                          canSelectModel: tool != .shell, canSelectEffort: tool != .shell,
                           permissions: tool != .piagent && tool != .shell,
                           notice: "未指定时沿用 CLI 自身配置；可以手动填写模型 ID。")
         switch tool {
@@ -48,6 +48,10 @@ public struct LocalCLICapabilities: Codable, Sendable {
         case .codex:
             let configuration = LocalCLIConfiguration.codex()
             result.model = configuration.model; result.effort = configuration.effort
+            result.efforts = configuration.efforts
+            if let configuredModel = configuration.model.value {
+                result.models = [Model(id: configuredModel, name: "\(configuredModel)（当前配置）", efforts: configuration.efforts.isEmpty ? nil : configuration.efforts, defaultEffort: configuration.effort.value)]
+            }
             result.notice = "仅显示可读取的 Codex 用户配置；工作区、账号与组织策略由 CLI 最终确认。"
             if configuration.incomplete { result.notice = "Codex 配置暂时无法解析，仍可继承 CLI 默认值或手动填写模型 ID。" }
         case .piagent:
@@ -58,16 +62,45 @@ public struct LocalCLICapabilities: Codable, Sendable {
         case .antigravity:
             let configuration = LocalCLIConfiguration.antigravity()
             result.model = configuration.model
-            result.notice = (configuration.model.value == nil ? "尚未读到 Antigravity 模型默认值。" : "已读取 Antigravity 本机模型配置。") + "模型目录与对应强度请以本机 agy models 为准，可手动填写模型 ID。"
+            result.efforts = ["low", "medium", "high", "xhigh", "max"]
+            result.notice = (configuration.model.value == nil ? "已读取 Antigravity 本机可用模型；未指定时沿用 CLI 默认。" : "已读取 Antigravity 本机模型配置。")
         case .dsh:
+            let configuration = LocalCLIConfiguration.dsh()
             result.canRun = executable != nil
-            result.notice = "使用 DSH 官方 ACP 通道。创建会话后读取其模型与推理选项，未设置时沿用本机配置；权限模式不是额外沙箱。"
+            result.model = configuration.model
+            result.effort = configuration.effort
+            result.models = configuration.models
+            result.efforts = configuration.efforts
+            result.notice = configuration.model.value != nil
+                ? "已读取本机 DSH 配置（~/.dsh/settings.yaml）；创建会话后还会与 ACP 实时同步可用模型与推理强度。"
+                : "使用 DSH 官方 ACP 通道。创建会话后读取其模型与推理选项，未设置时沿用本机配置；权限模式不是额外沙箱。"
         case .shell: result.notice = nil
         }
+        if tool == .antigravity, let executable {
+            let liveModels = await Self.readAntigravityModels(executable: executable)
+            if !liveModels.isEmpty {
+                result.models = liveModels
+                if result.model.value == nil, let first = liveModels.first {
+                    result.model = .init(value: first.id, source: "antigravity-cli-models")
+                }
+            }
+        }
+        if tool == .piagent, let executable {
+            let liveModels = await Self.readPiModels(executable: executable)
+            if !liveModels.isEmpty {
+                result.models = liveModels
+            }
+        }
         if tool == .codex, let executable {
+            let fallbackEfforts = result.efforts
             do {
                 let metadata = try await CodexMetadataReader.read(executable: executable, directory: directory ?? FileManager.default.homeDirectoryForCurrentUser)
                 result = parseCodex(config: metadata.config, catalog: metadata.catalog, installed: true)
+                var seenEfforts = Set(result.efforts)
+                for e in fallbackEfforts where seenEfforts.insert(e).inserted { result.efforts.append(e) }
+                if let currentModel = result.model.value, !result.models.contains(where: { $0.id == currentModel }) {
+                    result.models.insert(Model(id: currentModel, name: "\(currentModel)（当前默认）", efforts: result.efforts.isEmpty ? nil : result.efforts, defaultEffort: result.effort.value), at: 0)
+                }
                 if metadata.catalogUnavailable { result.notice = "已读取 Codex 当前配置，模型目录暂时不可用；可手动填写模型 ID。" }
             } catch { result.notice = "Codex 未及时返回配置，已显示可读取的用户配置；可手动填写模型 ID。" }
         }
@@ -108,6 +141,68 @@ public struct LocalCLICapabilities: Codable, Sendable {
                     efforts: models.flatMap { $0.efforts ?? [] }.filter { seenEfforts.insert($0).inserted },
                     canSelectModel: true, canSelectEffort: true, permissions: true,
                     notice: catalog.object?["nextCursor"]?.string == nil ? nil : "模型目录仅显示前 200 项；可手动填写模型 ID。")
+    }
+
+    public static func parseAntigravityModels(_ raw: String) -> [Model] {
+        var models: [Model] = []
+        var seen: Set<String> = []
+        for rawLine in raw.components(separatedBy: .newlines) {
+            // Strip CR spinner overwrites (take the final segment after \r)
+            let segment = rawLine.split(separator: "\r", omittingEmptySubsequences: true).last.map(String.init) ?? rawLine
+            let trimmed = segment.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty || trimmed.contains("Fetching available models") || trimmed.hasPrefix("⠋") || trimmed.hasPrefix("✓") { continue }
+            guard let range = trimmed.range(of: #"(?:\t+|\s{2,})"#, options: .regularExpression) else { continue }
+            let id = String(trimmed[..<range.lowerBound]).trimmingCharacters(in: .whitespaces)
+            let name = String(trimmed[range.upperBound...]).trimmingCharacters(in: .whitespaces)
+            guard let cleanID = LocalCLIConfiguration.text(id),
+                  cleanID.range(of: "^[A-Za-z0-9._:/-]{2,120}$", options: .regularExpression) != nil,
+                  seen.insert(cleanID).inserted else { continue }
+            models.append(Model(id: cleanID, name: LocalCLIConfiguration.text(name, limit: 200) ?? cleanID, efforts: nil))
+        }
+        return models
+    }
+
+    static func readAntigravityModels(executable: URL) async -> [Model] {
+        let output = await runQuickCommand(executable: executable, arguments: ["models"], timeoutSeconds: 15)
+        return output.map(parseAntigravityModels) ?? []
+    }
+
+    static func readPiModels(executable: URL) async -> [Model] {
+        guard let output = await runQuickCommand(executable: executable, arguments: ["--list-models"], timeoutSeconds: 8) else { return [] }
+        var models: [Model] = []
+        var seen: Set<String> = []
+        for line in output.components(separatedBy: .newlines) {
+            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty || trimmed.hasPrefix("Warning:") || trimmed.hasPrefix("No models") || trimmed.hasPrefix("provider") || trimmed.hasPrefix("-") { continue }
+            let cols = trimmed.split(whereSeparator: { $0 == " " || $0 == "\t" }).map(String.init)
+            guard cols.count >= 2 else { continue }
+            let id = cols[0].contains("/") ? cols[0] : "\(cols[0])/\(cols[1])"
+            guard let cleanID = LocalCLIConfiguration.text(id),
+                  cleanID.range(of: "^[A-Za-z0-9._:/-]{3,160}$", options: .regularExpression) != nil,
+                  seen.insert(cleanID).inserted else { continue }
+            models.append(Model(id: cleanID, name: cleanID, efforts: nil))
+        }
+        return models
+    }
+
+    private static func runQuickCommand(executable: URL, arguments: [String], timeoutSeconds: TimeInterval) async -> String? {
+        await Task.detached(priority: .utility) { () async -> String? in
+            let process = Process()
+            process.executableURL = executable
+            process.arguments = arguments
+            process.environment = LocalCLIOptions.launchEnvironment()
+            let pipe = Pipe()
+            process.standardOutput = pipe
+            process.standardError = FileHandle.nullDevice
+            do { try process.run() } catch { return nil }
+            let deadline = Date().addingTimeInterval(timeoutSeconds)
+            while process.isRunning && Date() < deadline { try? await Task.sleep(for: .milliseconds(100)) }
+            if process.isRunning { process.terminate(); return nil }
+            guard process.terminationStatus == 0 else { return nil }
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            guard data.count <= 1_048_576 else { return nil }
+            return String(data: data, encoding: .utf8)
+        }.value
     }
 }
 

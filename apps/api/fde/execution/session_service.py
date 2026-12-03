@@ -5,9 +5,10 @@ from datetime import datetime
 from sqlalchemy import select, text
 from sqlalchemy.orm import defer
 
+from fde.assets.service import get_version
 from fde.core.api import serialize
 from fde.core.errors import Problem
-from fde.execution.models import AgentSession, AgentTurn
+from fde.execution.models import AgentSession, AgentTurn, Artifact
 from fde.execution.responses import AgentSessionOutput
 
 SUMMARY_FIELDS = list(AgentSessionOutput.model_fields)
@@ -117,3 +118,28 @@ def promote_snapshot(db, row):
     row.messages = []
     row.incremental = True
     db.flush()
+
+
+def reassign_session_project(ctx, row, target_project_id: str | None) -> int:
+    """Atomically reassign a private session and its compatible private artifacts to a project."""
+    ctx.require("private.edit", target_project_id, audience="private", owner_id=row.owner_id)
+    if row.project_id == target_project_id:
+        return 0
+    artifacts = list(ctx.db.scalars(
+        select(Artifact).where(Artifact.session_id == row.id, Artifact.owner_id == row.owner_id)
+    ))
+    for artifact in artifacts:
+        if artifact.asset_version_id:
+            version = get_version(ctx.db, ctx.actor, artifact.asset_version_id)
+            if version["project_id"] != target_project_id:
+                raise Problem(
+                    409,
+                    "artifact_asset_project_conflict",
+                    "该会话包含已引用其他项目资产版本的产物，请先处理产物引用后再重归属",
+                )
+    for artifact in artifacts:
+        artifact.project_id = target_project_id
+        artifact.revision += 1
+    row.project_id = target_project_id
+    ctx.db.flush()
+    return len(artifacts)

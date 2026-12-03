@@ -51,7 +51,7 @@ public struct WorkbenchBridgeRequest: Decodable, Sendable {
         guard data.count <= 15 * 1024 * 1024 else { throw WorkbenchError.invalid("工作台请求过大") }
         let value = try JSONDecoder().decode(Self.self, from: data)
         guard UUID(uuidString: value.id) != nil,
-              ["assetUpload", "assetUploadRead", "assetUploadsList", "assetDownload", "assetExport", "preferencesGet", "preferencesSet", "bootstrap", "request", "materialsList", "materialRead", "materialSave", "importFiles", "materialAssign", "materialOpen", "materialPreview", "capturePromptClaim", "captureStart", "captureStop", "capturePause", "captureMark", "status", "openCloud"].contains(value.op),
+              ["assetUpload", "assetUploadRead", "assetUploadsList", "assetDownload", "assetExport", "preferencesGet", "preferencesSet", "bootstrap", "request", "materialsList", "materialRead", "materialSave", "importFiles", "materialAssign", "materialOpen", "materialPreview", "capturePromptClaim", "captureStart", "captureStop", "capturePause", "captureMark", "status", "openCloud", "openSettings", "nativeLogin", "openTerminal", "openSync"].contains(value.op),
               (value.title?.utf8.count ?? 0) <= 512, (value.text?.utf8.count ?? 0) <= 1024 * 1024,
               (value.sourceReference?.utf8.count ?? 0) <= 4096, (value.files?.count ?? 0) <= 20 else { throw WorkbenchError.invalid("工作台请求不符合约定") }
         if let url = value.sourceURL { _ = try TerminalBoundary.link(url) }
@@ -79,13 +79,14 @@ public struct WorkbenchCloudRequest: Sendable {
               let components = URLComponents(string: raw), components.scheme == nil, components.host == nil, !components.percentEncodedPath.contains("%"),
               let method = request.method, ["GET", "POST", "PUT", "PATCH", "DELETE"].contains(method) else { throw WorkbenchError.permission("仅支持受限的工作台 API 路径") }
         let path = components.path.split(separator: "/", omittingEmptySubsequences: false).dropFirst(2).map(String.init)
-        let allowed: Set<String> = ["projects", "inbox", "materials", "personas", "artifacts", "assets", "tasks", "activities", "briefs", "recording-sessions", "agent-sessions", "notifications", "requirements", "submissions", "material-requests", "releases", "scope-changes", "milestones", "conversations", "messages", "executions", "bindings", "agent-history", "agent-runs", "code-links", "model-invocations", "jobs", "ingestion", "capture", "devices", "search", "events", "invitations"]
+        let allowed: Set<String> = ["projects", "inbox", "materials", "personas", "artifacts", "assets", "tasks", "activities", "briefs", "recording-sessions", "agent-sessions", "notifications", "requirements", "submissions", "material-requests", "releases", "scope-changes", "milestones", "conversations", "messages", "executions", "bindings", "agent-history", "agent-runs", "code-links", "model-invocations", "jobs", "ingestion", "capture", "devices", "search", "events", "invitations", "radar"]
         let denied: Set<String> = ["auth", "admin", "management", "users", "members", "invitations", "credentials", "tokens", "handoffs", "roles", "permissions"]
         let projectScoped = path.count >= 3 && path[0] == "projects" && (try? Identifiers.requireUUID7(path[1])) != nil
         let memberRoute = projectScoped && ((path.count == 3 && ["members", "member-options", "customer-contacts"].contains(path[2]) && method == "GET") || (path.count == 4 && ["members", "customer-contacts"].contains(path[2]) && method == "PUT" && (try? Identifiers.requireUUID7(path[3])) != nil))
         let inviteRoute = path == ["invitations"] && method == "POST" && request.body?.object?["project_id"]?.string.map({ (try? Identifiers.requireUUID7($0)) != nil }) == true
+        let sessionAssignRoute = path.count == 3 && path[0] == "agent-sessions" && (try? Identifiers.requireUUID7(path[1])) != nil && path[2] == "assign" && method == "POST"
         guard let root = path.first, allowed.contains(root), path.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." && !$0.contains("\0") && (!denied.contains($0) || (memberRoute && $0 == "members") || (inviteRoute && $0 == "invitations")) }),
-              (!["agent-sessions", "devices", "capture"].contains(root) || method == "GET"),
+              (!["agent-sessions", "devices", "capture"].contains(root) || method == "GET" || sessionAssignRoute),
               (!path.contains(where: { ["member-options", "customer-contacts"].contains($0) }) || memberRoute),
               (request.body.map { (try? JSONEncoder().encode($0).count) ?? Int.max } ?? 0) <= 2 * 1024 * 1024,
               method != "GET" || request.body == nil else { throw WorkbenchError.permission("此 API 操作不在本地工作台权限内") }

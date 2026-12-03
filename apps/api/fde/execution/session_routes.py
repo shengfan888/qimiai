@@ -20,12 +20,13 @@ from fde.core.api import (
 )
 from fde.core.errors import Problem
 from fde.core.responses import Page
-from fde.execution.models import AgentSession, Artifact
+from fde.execution.models import AgentSession
 from fde.execution.responses import AgentSessionDetailOutput, AgentSessionOutput
 from fde.execution.session_service import (
     authorize_session,
     get_session,
     lock_session,
+    reassign_session_project,
     summary,
     turn_page,
 )
@@ -64,6 +65,35 @@ class AgentSessionSnapshotInput(AgentSessionMetadataInput):
         return self
 
 
+class AgentSessionAssignmentInput(Schema):
+    project_id: UUID | None = None
+
+
+@router.post("/v1/agent-sessions/{session_id}/assign", response_model=AgentSessionOutput,
+             openapi_extra=permission("private.edit", "agent_session"))
+def assign_session(session_id: UUID, data: AgentSessionAssignmentInput,
+                   ctx: Context = Depends(get_context)):
+    identifier = str(session_id)
+    lock_session(ctx.db, identifier)
+    row = get_session(ctx, identifier)
+    authorize_session(ctx, row, "private.edit")
+    if ctx.request.headers.get("if-match") is not None:
+        ctx.version(row)
+    target_project_id = str(data.project_id) if data.project_id else None
+    previous_project_id = row.project_id
+    updated_artifacts = reassign_session_project(ctx, row, target_project_id)
+    if target_project_id != previous_project_id:
+        row.revision += 1
+        ctx.db.flush()
+        metadata = {"previous_project_id": previous_project_id, "project_id": target_project_id,
+                    "updated_artifacts": updated_artifacts}
+        ctx.audit("agent_session.assigned", row.project_id, row.id, metadata)
+        ctx.emit("agent_session.assigned", row.project_id, row.id, row.revision,
+                 audience="private", owner_id=row.owner_id, participants=[row.owner_id],
+                 payload=metadata)
+    return summary(row)
+
+
 @router.put("/v1/agent-sessions/{session_id}/snapshot", response_model=AgentSessionOutput,
     openapi_extra={**permission("private.edit", "agent_session"), "x-device-only": True,
                    "x-max-request-bytes": AGENT_SNAPSHOT_MAX_BYTES})
@@ -90,9 +120,8 @@ def save_snapshot(session_id: UUID, data: AgentSessionSnapshotInput,
             return summary(row)
         if data.agent != row.agent:
             raise Problem(409, "agent_framework_changed", "已有会话不能变更执行框架")
-        if (payload["project_id"] != row.project_id and ctx.db.scalar(select(Artifact.id)
-                .where(Artifact.session_id == row.id).limit(1))):
-            raise Problem(409, "artifact_source_project_changed", "已有产物来源的会话不能变更项目")
+        if payload["project_id"] != row.project_id:
+            reassign_session_project(ctx, row, payload["project_id"])
         old_ids = [(message["id"], message["role"]) for message in row.messages]
         new_ids = [(message.id, message.role) for message in data.messages]
         if new_ids[:len(old_ids)] != old_ids:

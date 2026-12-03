@@ -26,19 +26,28 @@ import ServiceManagement
                 .onOpenURL { model.receive(url: $0) }
         }.defaultSize(width: 1220, height: 820)
             .commands {
-                CommandGroup(after: .newItem) { Button("打开本地终端…") { model.openLocalTerminal() }.keyboardShortcut("t", modifiers: .command); Button("显示工作台") { openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) }.keyboardShortcut("1", modifiers: .command) }
+                CommandGroup(after: .newItem) {
+                    Button("开始/继续录音") { model.quickStartCapture(mode: "audio") }.keyboardShortcut("r", modifiers: [.command, .option])
+                    Button("开始/继续录屏") { model.quickStartCapture(mode: "screen") }.keyboardShortcut("s", modifiers: [.command, .option])
+                    Button("随手记") { model.openQuickCapture("note") }.keyboardShortcut("n", modifiers: [.command, .option])
+                    Divider()
+                    Button("打开本地终端…") { model.openLocalTerminal() }.keyboardShortcut("t", modifiers: .command)
+                    Button("显示工作台") { model.page = .workbench; openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) }.keyboardShortcut("1", modifiers: .command)
+                }
                 CommandGroup(after: .newItem) { Button("新 Agent 窗口") { do { try model.openAgentWindow() } catch { model.error = safeFailure(error) } }.keyboardShortcut("n", modifiers: [.command, .shift]) }
-                CommandGroup(replacing: .appSettings) { Button("设置…") { model.page = .settings; openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) }.keyboardShortcut(",", modifiers: .command) }
+                CommandGroup(replacing: .appSettings) { Button("设置…") { model.page = .settings; if model.captureSnapshot != nil { model.loadCaptureSources() }; openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) }.keyboardShortcut(",", modifiers: .command) }
             }
         MenuBarExtra("FDE Workbench", systemImage: model.captureSnapshot?.status.recordingState == .recording ? "record.circle.fill" : "square.stack.3d.up") {
             Text(model.deviceLabel)
             Divider()
-            Button("录音") { model.showCapture("audio"); openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) }
-            Button("录屏") { model.showCapture("screen"); openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) }
-            ForEach(DesktopPage.allCases) { page in Button(page.rawValue) { model.page = page; openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) } }
+            Button("录音 (⌥⌘R)") { model.quickStartCapture(mode: "audio"); openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) }
+            Button("录屏 (⌥⌘S)") { model.quickStartCapture(mode: "screen"); openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) }
+            Button("随手记 (⌥⌘N)") { model.openQuickCapture("note"); openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) }
             Divider()
-            Button("立即同步") { model.synchronize() }.disabled(model.agentSnapshot == nil || model.busy)
-            if model.captureSnapshot?.status.recordingState == .recording { Button("暂停录制") { model.stopRecording(pause: true) } }
+            Button("打开工作台") { model.page = .workbench; openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) }
+            Button("设置与录制源") { model.page = .settings; if model.captureSnapshot != nil { model.loadCaptureSources() }; openWindow(id: "workbench"); NSApp.activate(ignoringOtherApps: true) }
+            if model.captureSnapshot?.status.recordingState == .recording { Button("停止录制") { model.stopRecording(pause: false) } }
+            Divider()
             Button("退出 FDE Workbench") { NSApp.terminate(nil) }.keyboardShortcut("q")
         }
     }

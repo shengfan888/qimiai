@@ -46,7 +46,20 @@ import CoreGraphics
         guard !operationInProgress, capture.activeSessionID == id else { throw WorkbenchError.conflict("Recording operation in progress or session inactive") }
         operationInProgress = true; defer { operationInProgress = false }
         try await capture.stop(pause: pause)
-        if !pause { _ = try await playback(id) }
+        if !pause {
+            // Seal originals synchronously and return immediately; playable synthesis runs in background.
+            scheduleBackgroundPlayback(id)
+        }
+    }
+    private func scheduleBackgroundPlayback(_ id: String) {
+        guard exportTasks[id] == nil else { return }
+        let journal = journal, owner = ownerID
+        let task = Task.detached(priority: .utility) { try await journal.playableCopy(sessionID: id, ownerID: owner) }
+        exportTasks[id] = task
+        Task { @MainActor [weak self] in
+            _ = try? await task.value
+            if self?.exportTasks[id] == task { self?.exportTasks[id] = nil }
+        }
     }
     public func mark(_ id: String, text: String) throws -> RecordingMarker {
         _ = try owned(id)

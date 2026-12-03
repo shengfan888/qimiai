@@ -247,11 +247,19 @@ private func requestBody(_ request: URLRequest) throws -> [String: JSONValue] {
         #expect(fixture.probe.cloud.0 == ["user", "tool", "answer"])
         #expect(fixture.probe.cloud.1["tool"] == "completed")
         let count = fixture.probe.requests.count
+        // F04: Reassigning project_id after working must succeed and sync metadata.
         stopped.projectID = Identifiers.uuid7(); try fixture.catalog.save(stopped)
-        do { try await sync.synchronize(); Issue.record("Expected immutable project conflict") }
-        catch WorkbenchError.conflict { }
-        #expect(fixture.probe.requests.count == count)
+        try await sync.synchronize()
+        #expect(fixture.probe.requests.count == count + 1)
+        let reassignedBody = try requestBody(fixture.probe.requests.last!)
+        #expect(reassignedBody["session"]?.object?["project_id"]?.string == stopped.projectID?.lowercased())
         #expect(try fixture.catalog.record(record.id)?.projectID == stopped.projectID)
+        // Changing execution framework (agent) must remain forbidden.
+        let beforeToolChange = fixture.probe.requests.count
+        stopped.tool = "claude"; try fixture.catalog.save(stopped)
+        do { try await sync.synchronize(); Issue.record("Expected immutable agent framework conflict") }
+        catch WorkbenchError.conflict { }
+        #expect(fixture.probe.requests.count == beforeToolChange)
     }
 
     @Test func pendingLegacySnapshotIsRetriedThenPromotedWithoutResendingHistory() async throws {

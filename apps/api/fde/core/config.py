@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     parser_timeout_seconds: int = 60
     parser_max_bytes: int = 52_428_800
     parser_max_output_chars: int = 1_000_000
+    ocr_local_provider: Literal["none", "rapidocr", "paddleocr", "paddleocr_http"] = "none"
+    ocr_paddle_endpoint: str = ""
+    ocr_timeout_seconds: int = Field(default=30, ge=5, le=180)
     event_retention_days: int = 30
     email_digest_enabled: bool = False
     smtp_host: str = ""

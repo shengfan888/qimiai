@@ -570,13 +570,26 @@ def list_project_version_metadata(db, actor, project_id):
     return [get_version(db, actor, version_id) for version_id in rows]
 
 
-def search_visibility_query(actor, permitted_projects):
+def search_visibility_query(actor, permitted_projects, *, project_id=None):
     """A composable live-source predicate; callers never import assets ORM models."""
-    visibility = or_(
-        and_(Asset.audience == "internal", Asset.project_id.in_(permitted_projects)),
-        and_(Asset.audience == "private", or_(Asset.project_id.is_(None), Asset.project_id.in_(permitted_projects)),
-             or_(Asset.owner_id == actor.id, Asset.participants.contains([actor.id]))),
-    )
+    if project_id is not None:
+        associated = select(AssetAssociation.asset_id).where(
+            AssetAssociation.project_id == project_id,
+            AssetAssociation.owner_id == actor.id,
+        )
+        visibility = or_(
+            and_(Asset.audience == "internal", Asset.project_id == project_id,
+                 Asset.project_id.in_(permitted_projects)),
+            and_(Asset.audience == "private",
+                 or_(Asset.project_id == project_id, Asset.id.in_(associated)),
+                 or_(Asset.owner_id == actor.id, Asset.participants.contains([actor.id]))),
+        )
+    else:
+        visibility = or_(
+            and_(Asset.audience == "internal", Asset.project_id.in_(permitted_projects)),
+            and_(Asset.audience == "private", or_(Asset.project_id.is_(None), Asset.project_id.in_(permitted_projects)),
+                 or_(Asset.owner_id == actor.id, Asset.participants.contains([actor.id]))),
+        )
     return select(AssetVersion.id).join(Asset, Asset.id == AssetVersion.asset_id).where(
         Asset.status == "active", AssetVersion.deleted_at.is_(None), visibility,
         or_(Asset.expires_at.is_(None), Asset.expires_at > utcnow()))

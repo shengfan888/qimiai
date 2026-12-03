@@ -286,10 +286,10 @@ def claim_code(link_id: str, data: ClaimCode, ctx: Context = Depends(get_context
 
 
 @router.post("/v1/webhooks/git/{binding_id}", response_model=GitWebhookCreatedOutput | GitWebhookIgnoredOutput, response_model_exclude_unset=True, openapi_extra=public_permission("git.webhook"))
-async def git_webhook(binding_id: str, request: Request, ctx: Context = Depends(get_context)):
+def git_webhook(binding_id: str, request: Request, ctx: Context = Depends(get_context)):
     if not settings.git_webhook_secret:
         raise Problem(503, "git_webhook_disabled", "尚未配置 Git webhook")
-    raw = await request.body()
+    raw = getattr(request, "_body", b"")
     expected = "sha256=" + hmac.new(settings.git_webhook_secret.encode(), raw, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected, request.headers.get("x-hub-signature-256", "")):
         raise Problem(401, "webhook_signature", "Webhook 签名无效")
@@ -298,14 +298,22 @@ async def git_webhook(binding_id: str, request: Request, ctx: Context = Depends(
         raise Problem(400, "delivery_id_required", "缺少投递标识")
     sha = hashlib.sha256(raw).hexdigest()
     lock = int(hashlib.sha256(delivery_id.encode()).hexdigest()[:16], 16) - (1 << 63)
-    ctx.db.execute(text("SELECT pg_advisory_xact_lock(:lock)"), {"lock": lock})
+    if ctx.db.scalar(text("SELECT pg_try_advisory_xact_lock(:lock)"), {"lock": lock}) is False:
+        raise Problem(409, "delivery_in_flight", "相同 Webhook 投递正在处理中，请稍后重试",
+                      headers={"Retry-After": "1"})
     receipt = ctx.db.get(WebhookReceipt, delivery_id)
     if receipt:
         if receipt.request_hash != sha:
             raise Problem(409, "delivery_conflict", "Webhook 投递标识冲突")
         return receipt.result
     binding = ctx.get(WorkspaceBinding, binding_id)
-    payload = await request.json()
+    try:
+        import json as _json
+        payload = _json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        raise Problem(422, "invalid_webhook_payload", "Webhook 载荷不是有效 JSON") from None
+    if not isinstance(payload, dict):
+        raise Problem(422, "invalid_webhook_payload", "Webhook 载荷必须是 JSON 对象")
     if not binding.active or str(payload.get("repository", {}).get("id")) != binding.repository_id:
         raise Problem(403, "repository_mismatch", "Webhook 与绑定仓库不符")
     event = request.headers.get("x-github-event")

@@ -368,7 +368,7 @@ app.include_router(router)
 app.include_router(import_module("fde.core.export").router)
 for module in ("identity", "projects", "requirements", "delivery", "conversations", "assets",
                "sync", "capture", "inbox", "ingestion", "search", "processing", "notifications",
-               "execution", "model_gateway", "plugins", "materials", "personas"):
+               "execution", "model_gateway", "plugins", "materials", "personas", "radar"):
     app.include_router(import_module(f"fde.{module}.routes").router)
 app.include_router(import_module("fde.projects.brief_routes").router)
 

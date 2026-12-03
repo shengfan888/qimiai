@@ -17,6 +17,7 @@ from fde.execution.session_routes import AgentSessionMetadataInput
 from fde.execution.session_service import (
     get_session,
     promote_snapshot,
+    reassign_session_project,
     source_message,
     summary,
     turn_page,
@@ -83,10 +84,13 @@ def save_turns(session_id: UUID, data: AgentTurnsInput, ctx: Context = Depends(g
     else:
         if data.session:
             metadata = data.session.model_dump(mode="json")
-            if data.session.agent != row.agent or metadata["project_id"] != row.project_id:
-                raise Problem(409, "agent_session_source_changed", "增量会话不能变更执行框架或项目归属")
+            if data.session.agent != row.agent:
+                raise Problem(409, "agent_session_source_changed", "增量会话不能变更执行框架")
+            if metadata["project_id"] != row.project_id:
+                reassign_session_project(ctx, row, metadata["project_id"])
             for key, value in metadata.items():
-                setattr(row, key, value)
+                if key != "project_id":
+                    setattr(row, key, value)
         if not row.incremental:
             promote_snapshot(ctx.db, row)
         row.revision += 1

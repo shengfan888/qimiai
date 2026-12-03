@@ -339,11 +339,11 @@ function Authenticated({
   return (
     <Runtime.Provider value={{ api, actor: me.data, generation, surface }}>
       <Events
-        key={`${me.data.id}:${generation}`}
+        key={`events:${me.data.id}:${generation}`}
         api={api}
         onChanged={changed}
       />
-      <div key={`${me.data.id}:${generation}`}>{children}</div>
+      <div key={`workspace:${me.data.id}:${generation}`}>{children}</div>
     </Runtime.Provider>
   );
 }

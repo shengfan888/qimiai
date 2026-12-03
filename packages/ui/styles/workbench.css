@@ -1,6 +1,7 @@
 @import "./tokens/base.css";
 @import "./tokens/graphite.css";
 @import "./ui.css";
+@import "./lively.css";
 
 body {
   margin: 0;
