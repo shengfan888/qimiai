@@ -45,14 +45,28 @@ test.describe("真实客户协作闭环", () => {
       await p.getByRole("button", { name: label, exact: true }).click();
       return dialogSave(p, path, label);
     }
+    // 管理区要先重新验证密码（15 分钟有效）；本地开发域的测试账号与 prepare-browser.mjs 相同
+    async function unlockAdmin(p: Page) {
+      await p.goto("http://localhost:5173/#/admin");
+      await p.getByRole("link", { name: "验证密码，打开管理" }).click();
+      // 已登录时重新验证，Keycloak 只要密码、不显示用户名框：先等密码框出现，再看有没有用户名框
+      const password = p.locator("#password"), username = p.locator("#username");
+      await password.waitFor();
+      if ((await username.isVisible()) && (await username.isEditable())) await username.fill("internal");
+      await password.fill("fde-local-internal-only");
+      await p.locator("#kc-login").click();
+      await p.waitForURL("http://localhost:5173/#/management");
+    }
     try {
+      await unlockAdmin(page);
       await page.goto("http://localhost:5173/#/admin");
       await page
         .getByRole("button", { name: "新建客户组织", exact: true })
         .click();
       await page.getByLabel("组织名称").fill(name);
       const org = await dialogSave(page, "/v1/customer-orgs", "新建客户组织");
-      await page.goto("http://localhost:5173/#/projects");
+      // 内部工作区的项目列表只给"在云端管理新建项目"的链接；新建按钮在管理区
+      await page.goto("http://localhost:5173/#/management/projects");
       await page.getByRole("button", { name: "新建项目", exact: true }).click();
       await page.getByLabel("客户组织").selectOption(org.id);
       await page.getByLabel("项目名称").fill(name);
@@ -62,6 +76,7 @@ test.describe("真实客户协作闭环", () => {
       const project = await dialogSave(page, "/v1/projects", "新建项目");
       const base = `http://localhost:5173/#/projects/${project.id}`,
         publicBase = `http://localhost:5174/#/projects/${project.id}`;
+      await page.goto(`${base}/progress`);
       await page.getByRole("button", { name: "发布进度给客户" }).click();
       await page
         .getByLabel("客户可见进度")
@@ -71,7 +86,7 @@ test.describe("真实客户协作闭环", () => {
         `/v1/projects/${project.id}/publish-progress`,
         "发布给客户",
       );
-      await page.getByRole("link", { name: "项目设置", exact: true }).click();
+      await page.goto(`${base}/settings`);
       await page.getByRole("button", { name: "邀请客户", exact: true }).click();
       await page.getByLabel("客户已验证邮箱").fill("customer@fde.test");
       await page.getByLabel("客户角色").selectOption("customer_confirmer");

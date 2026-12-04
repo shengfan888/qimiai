@@ -13,6 +13,7 @@ import { text, type Page, type Row } from '../../../../packages/workbench/src/ap
 import { navigate, route, useRefresh, useResource, useRuntime } from '../../../../packages/workbench/src/runtime';
 import { ErrorNotice, Loading } from '../../../../packages/workbench/src/ui';
 import { Conversations } from '../Conversations';
+import { Overview } from '../Projects';
 import { Assets, Executions, Intelligence, ProjectSettings } from '../ProjectTools';
 import { Materials, Releases, Requirements, ScopeChanges, Submissions, Tasks } from '../Work';
 import { RadarView } from './RadarView';
@@ -52,7 +53,7 @@ export function ProjectOnePager({
   const [view, setView] = useState<string>(() => {
     if (['requirements', 'tasks', 'submissions', 'materials', 'scope'].includes(tab)) return 'work';
     if (['assets', 'conversations', 'intelligence', 'executions'].includes(tab)) return 'materials';
-    if (['releases', 'deliveries', 'settings'].includes(tab)) return 'delivery';
+    if (['releases', 'deliveries', 'progress', 'settings'].includes(tab)) return 'delivery';
     if (tab === 'sentinel') return 'sentinel';
     return 'onepager';
   });
@@ -330,13 +331,16 @@ export function ProjectOnePager({
       {view === 'delivery' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {[['releases', '固定交付与验收'], ...(own ? [['settings', '成员、客户与 AI 策略']] : [])].map(([k, l]) => (
+            {[['releases', '固定交付与验收'], ['progress', '里程碑与客户进度'], ...(own ? [['settings', '成员、客户与 AI 策略']] : [])].map(([k, l]) => (
               <button key={k} type="button" className={`studio-pill${subTab === k ? ' is-active' : ' is-soft'}`} onClick={() => setSubTab(k)}>
                 {l}
               </button>
             ))}
           </div>
-          {subTab === 'settings' && own ? <ProjectSettings project={project} /> : <Releases project={project} itemID={itemID} canEdit={edit} canManage={own} />}
+          {/* 里程碑、编辑项目、发布进度给客户：改版时漏掉了入口，接回旧的概览组件（F5 搬到新界面） */}
+          {subTab === 'settings' && own ? <ProjectSettings project={project} />
+            : subTab === 'progress' ? <Overview project={project} canManage={own} canEdit={edit} />
+            : <Releases project={project} itemID={itemID} canEdit={edit} canManage={own} />}
         </div>
       )}
 

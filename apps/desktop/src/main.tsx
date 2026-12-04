@@ -1,38 +1,26 @@
-import { useEffect, useState } from 'react';
-import { createRoot } from 'react-dom/client';
-import { DesktopApplication } from '../../../packages/workbench/src/runtime';
+import { readShellChoice } from '../../../packages/app/src/appearance';
 import { bindNativeActor, workbenchNative, type DesktopBootstrap } from '../../../packages/workbench/src/native';
-import type { NativeTransport } from '../../../packages/workbench/src/api';
-import { ErrorNotice, Loading } from '../../../packages/workbench/src/ui';
-import '../../../packages/ui/styles/workbench.css';
-import { DesktopWorkbench } from './Workbench';
-import './desktop.css';
-const transport: NativeTransport = request => workbenchNative('request', request);
-function Boot() {
-  const [bootstrap, setBootstrap] = useState<DesktopBootstrap>(), [error, setError] = useState<unknown>();
-  useEffect(() => {
-    let alive = true, inFlight = false;
-    const refresh = async () => {
-      if (inFlight) return; inFlight = true;
-      try {
-        const value = await workbenchNative<DesktopBootstrap>('bootstrap');
-        if (alive) { bindNativeActor(value.actor.id); setBootstrap(value); setError(undefined); }
-      } catch (value) { if (alive) setError(value); }
-      finally { inFlight = false; }
-    };
-    void refresh();
-    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 30000);
-    const identity = (event: Event) => {
-      const actor = (event as CustomEvent<DesktopBootstrap['actor']>).detail;
-      if (!actor || typeof actor.id !== 'string' || typeof actor.display_name !== 'string' || actor.kind !== 'internal' || typeof actor.is_admin !== 'boolean') return;
-      setBootstrap(previous => previous && previous.actor.id === actor.id ? { ...previous, actor } : previous);
-      window.dispatchEvent(new Event('fde-permissions-changed'));
-    };
-    window.addEventListener('fde-workbench-identity', identity);
-    window.addEventListener('fde-workbench-changed', refresh); window.addEventListener('fde-permissions-changed', refresh); window.addEventListener('focus', refresh);
-    return () => { alive = false; clearInterval(timer); window.removeEventListener('fde-workbench-identity', identity); window.removeEventListener('fde-workbench-changed', refresh); window.removeEventListener('fde-permissions-changed', refresh); window.removeEventListener('focus', refresh); };
-  }, []);
-  if (!bootstrap) return <main className="split-form"><div className="stack"><h1 className="page-title">正在打开本地工作台</h1>{error ? <ErrorNotice error={error} /> : <Loading />}</div></main>;
-  return <DesktopApplication bootstrap={bootstrap} transport={transport}><DesktopWorkbench bootstrap={bootstrap} bootstrapError={error} /></DesktopApplication>;
+
+/** 第一次拿身份最多等这么久；再久就先用旧界面，它的启动页会显示"正在打开"并继续等。 */
+const FIRST_BOOTSTRAP_MS = 3000;
+
+/**
+ * 先拿本机身份（偏好按账号存，读之前要先有身份），再按"使用新界面"只载入一套界面和它的样式。
+ * 拿不到身份就用旧界面：它的启动页会说明原因并自动重试。
+ */
+async function start(element: HTMLElement) {
+  let initial: DesktopBootstrap | undefined;
+  try {
+    initial = await Promise.race([
+      workbenchNative<DesktopBootstrap>('bootstrap'),
+      new Promise<undefined>((resolve) => setTimeout(resolve, FIRST_BOOTSTRAP_MS)),
+    ]);
+    if (initial) bindNativeActor(initial.actor.id);
+  } catch {
+    initial = undefined;
+  }
+  if (initial && (await readShellChoice()) === 'atelier') return (await import('./atelier')).start(element, initial);
+  (await import('./legacy')).start(element, initial);
 }
-createRoot(document.getElementById('root')!).render(<Boot />);
+
+void start(document.getElementById('root')!);

@@ -18,7 +18,7 @@ try {
    const prepared=spawnSync('.venv/bin/python',['tools/frontend/seed-ui-admin.py',identity.id],{encoding:'utf8',env:process.env});
    if(prepared.status!==0)throw new Error(prepared.stderr||prepared.stdout);await page.reload();
   }
-  await page.getByRole('navigation',{name:'主导航'}).waitFor();
+  await page.locator('[aria-label="主导航"]').first().waitFor(); // 内部旧界面标在 <aside>，门户和新界面标在 <nav>
   const path=`.local/browser/${surface}.json`;await context.storageState({path});await chmod(path,0o600);
   await page.screenshot({path:`.local/browser/${surface}-initial.png`,fullPage:true});
   console.log(`${surface}: real OIDC login and authenticated UI ready`);await context.close();

@@ -31,7 +31,7 @@
 
 | 工作 | 负责人 | 状态 | 说明 |
 |---|---|---|---|
-| 设计语言、产品文档、合同草案、两份计划、文档重整、关键界面原型 | Claude | 已完成（2026-12-03） | `atelier.css`、`app.css` 已写，还没接入应用。原型 `design/prototype/index.html` 要用本地服务器打开（直接双击读不到样式），方法见上面"目录"表的 `design/` 一行 |
+| 设计语言、产品文档、合同草案、两份计划、文档重整、关键界面原型 | Claude | 已完成（2026-12-03） | `atelier.css`、`app.css` 已接入新界面（F0 起由设置里的"使用新界面"开关打开，默认关）。原型 `design/prototype/index.html` 要用本地服务器打开（直接双击读不到样式），方法见上面"目录"表的 `design/` 一行 |
 | B0 基线、拆分与合同落地 | GPT | 未开始 | 阻塞其他包 |
 | B1 采集与投递 | GPT | 未开始 | |
 | B2 会话目录与长会话 | GPT | 未开始 | |
@@ -40,7 +40,7 @@
 | B5 雷达、OCR、搜索 | GPT | 未开始 | |
 | B6 项目闭环接口 | GPT | 未开始 | |
 | B7 运维与安全 | GPT | 未开始 | 接入真实客户资料前必须完成 |
-| F0 地基 | Claude | 未开始 | |
+| F0 地基 | Claude | 已完成，待 CI 和 macOS 15 验收 | 分支 `claude/frontend-f0-foundation`。设置里有"使用新界面"开关（默认关）：打开是新界面的空壳，关上旧界面照旧；`npm run check:shell` 在 Chrome 里验过开关、Safari 18 回退和切回。另修了旧项目页丢掉的"发布进度给客户"入口（项目页"里程碑与客户进度"分区） |
 | F1 壳 | Claude | 未开始 | |
 | F2 会话与输入框 | Claude | 未开始 | 依赖 B2、B3 |
 | F3 Mac 采集 | Claude | 未开始 | 依赖 B1 |
@@ -57,7 +57,7 @@
 | 日期 | 提出 | 需要谁 | 什么 | 合同位置 | 状态 |
 |---|---|---|---|---|---|
 | 2026-12-03 | Claude | GPT | B0：落地 `contracts/bridge/v1`，桥合同升到 v1.1（错误码、版本握手） | `CONTRACTS.md` 第 3、6 节 | 待处理 |
-| 2026-12-03 | GPT | Claude | F0：修 `tools/frontend/prepare-browser.mjs` 的选择器，让 `backend` 任务里的浏览器检查恢复 | — | 待处理 |
+| 2026-12-03 | GPT | Claude | F0：修 `tools/frontend/prepare-browser.mjs` 的选择器，让 `backend` 任务里的浏览器检查恢复 | — | 已改（F0 分支，连同 `tests/browser/workflow.spec.ts` 的四处漂移），等 CI 跑过 |
 
 ## 遗留问题去向
 
@@ -66,6 +66,7 @@
 | 问题 | 负责人 | 工作包 |
 |---|---|---|
 | CI 红：Mac 依赖要求 Swift 6.2；浏览器检查选择器漂移 | GPT ＋ Claude | B0 ＋ F0 |
+| `tools/frontend/check-desktop.mjs`（旧 Mac 界面的本地检查，不在 CI）和改版后的旧界面对不上：首页已不是"我的工作"，"写资料"等入口已变 | Claude | F1：改成检查新壳的同一条流程 |
 | 界面代码和引擎代码混在 `DesktopChatAdapter.swift`、`DesktopModel.swift` | GPT | B0 |
 | 原生桥没有成文合同、错误只有一句话 | GPT | B0 |
 | `materials`、`personas` 两个域没有导入规则 | GPT | B0 |

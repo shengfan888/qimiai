@@ -59,6 +59,12 @@ jobs:
           npm ci --ignore-scripts
           npm run check:boundaries
           npm run build
+      - name: Check the new-shell switch, Safari 18 fallbacks and the unchanged old shell
+        env:
+          FDE_E2E_BROWSER_CHANNEL: chromium
+        run: |
+          npx playwright install --with-deps chromium
+          npm run check:shell
   mac-core:
     runs-on: macos-15
     timeout-minutes: 20

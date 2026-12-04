@@ -1420,7 +1420,9 @@
 
   /* ── 外观与平台（原型菜单） ── */
   function setTheme(v) {
+    root.dataset.themeSwitching = '';   // 这一帧不做颜色过渡（app.css 第 1 节）
     if (v === 'system') delete root.dataset.theme; else root.dataset.theme = v;
+    requestAnimationFrame(() => requestAnimationFrame(() => delete root.dataset.themeSwitching));
     $$('[data-theme-set]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.themeSet === v)));
   }
   $$('[data-theme-set]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));

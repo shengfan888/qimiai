@@ -11,6 +11,7 @@ import { RadarView } from '../../web/src/studio/RadarView';
 import { ZeroModalAgentStudio } from '../../web/src/studio/ZeroModalAgentStudio';
 import { ProjectOnePager } from '../../web/src/studio/ProjectOnePager';
 import type { ScratchpadDraft } from '../../web/src/studio/theme';
+import { ShellSwitchCard } from '../../../packages/app/src/transition/ShellSwitch';
 import {
   importMaterials,
   LocalMaterials,
@@ -389,6 +390,7 @@ function DesktopSettingsHub({
             </button>
           </div>
         </div>
+        <ShellSwitchCard />
       </div>
     </div>
   );

@@ -1,26 +1,18 @@
 import {
   useEffect,
   useId,
-  useRef,
   useState,
   type FormEvent,
   type ReactNode,
 } from "react";
 import {
-  ArrowLeft,
-  ArrowRight,
   Check,
   ChevronDown,
-  FileText,
   LogOut,
   Menu,
-  Plus,
   RefreshCw,
   Search,
-  X,
 } from "lucide-react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { ApiError, text, type Row, type WriteOptions } from "./api";
 import {
@@ -31,165 +23,19 @@ import {
   useRuntime,
 } from "./runtime";
 
-export const labels: Record<string, string> = {
-  active: "进行中",
-  paused: "已暂停",
-  completed: "已完成",
-  archived: "已归档",
-  planned: "计划中",
-  in_progress: "进行中",
-  pending: "待开始",
-  blocked: "有阻碍",
-  in_review: "待复核",
-  cancelled: "已取消",
-  draft: "草稿",
-  clarification: "澄清中",
-  pending_confirmation: "待确认",
-  confirmed: "已确认",
-  superseded: "已有新版本",
-  frozen: "已冻结",
-  published: "已发布",
-  accepted: "已验收",
-  rejected: "已退回",
-  open: "待处理",
-  fulfilled: "已补齐",
-  ready: "就绪",
-  queued: "排队中",
-  leased: "处理中",
-  succeeded: "已完成",
-  dead: "需处理",
-  failed: "失败",
-  unknown: "待对账",
-  review_required: "待人工审阅",
-  starting: "启动中",
-  working: "执行中",
-  waiting_for_person: "等待人工处理",
-  round_complete: "本轮结束",
-  ended: "已结束",
-  pending_start: "待启动",
-  internal: "内部",
-  customer: "客户",
-  private: "私有",
-  owner: "负责人",
-  editor: "协作者",
-  viewer: "只读成员",
-  customer_submitter: "客户提交人",
-  customer_confirmer: "客户确认人",
-  relevant: "相关",
-  cross_project: "跨项目",
-  uncertain: "待判断",
-  excluded: "已排除",
-  disabled: "未启用",
-  not_configured: "未配置",
-  opted_out: "未订阅",
-};
-export function Status({ value }: { value: unknown }) {
-  const v = typeof value === "string" ? value : "";
-  return (
-    <span
-      className={`badge ${["completed", "confirmed", "accepted", "succeeded", "ready"].includes(v) ? "badge-ok" : ["blocked", "failed", "rejected", "dead"].includes(v) ? "badge-danger" : ["pending_confirmation", "waiting_for_person", "review_required", "unknown"].includes(v) ? "badge-warn" : ""}`}
-    >
-      {labels[v] || v || "—"}
-    </span>
-  );
+// 展示组件已搬到 packages/ui/src（F0）。这里先重新导出，旧页面不用一起改；新代码直接从 packages/ui 引入。
+import {
+  labels, date, size, Status, Markdown, ErrorNotice, Empty, Loading, Dialog,
+  Header as UIHeader, Table as UITable, type Column as UIColumn,
+} from "../../ui/src";
+export { labels, date, size, Status, Markdown, ErrorNotice, Empty, Loading, Dialog };
+export type Column = UIColumn<Row>;
+/** 旧签名：back 是路由路径，这里换成完整地址再交给 packages/ui 的页头。 */
+export function Header({ back, ...props }: { title: string; description?: string; actions?: ReactNode; back?: string }) {
+  return <UIHeader {...props} backHref={back ? route(back) : undefined} />;
 }
-export function date(value: unknown) {
-  if (typeof value !== "string") return "—";
-  const d = new Date(value);
-  return Number.isNaN(d.getTime())
-    ? value
-    : new Intl.DateTimeFormat("zh-CN", {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(d);
-}
-export function size(value: unknown) {
-  if (typeof value !== "number") return "—";
-  if (value < 1024) return `${value} B`;
-  if (value < 1024 ** 2) return `${(value / 1024).toFixed(1)} KB`;
-  return `${(value / 1024 ** 2).toFixed(1)} MB`;
-}
-export function Markdown({ children }: { children: string }) {
-  return (
-    <div className="prose">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        skipHtml
-        components={{
-          a: ({ href, children }) => (
-            <a href={href} target="_blank" rel="noopener noreferrer">
-              {children}
-            </a>
-          ),
-          img: ({ alt }) => (
-            <span className="text-2">[图片：{alt || "未加载外部资源"}]</span>
-          ),
-        }}
-      >
-        {children}
-      </ReactMarkdown>
-    </div>
-  );
-}
-export function ErrorNotice({
-  error,
-  retry,
-}: {
-  error: unknown;
-  retry?: () => void;
-}) {
-  if (!error) return null;
-  const e = error as Error;
-  return (
-    <div className="alert alert-danger" role="alert">
-      <div className="stack">
-        <strong>
-          {error instanceof ApiError && error.status === 409
-            ? "内容已变化，请先刷新核对"
-            : error instanceof ApiError && error.status === 410
-              ? "内容或访问基线已失效"
-              : "暂时无法完成"}
-        </strong>
-        <span>{e.message || "请重试。"}</span>
-        {error instanceof ApiError && error.correlation && (
-          <small className="mono">排查编号 {error.correlation}</small>
-        )}
-        {retry && (
-          <button className="btn btn-sm" onClick={retry}>
-            <RefreshCw className="i" />
-            重新获取
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-export function Empty({
-  title = "这里还没有内容",
-  detail = "新增内容后会显示在这里。",
-  action,
-}: {
-  title?: string;
-  detail?: string;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="empty">
-      <FileText className="i text-3" />
-      <h2 className="empty-title">{title}</h2>
-      <p className="empty-desc">{detail}</p>
-      {action && <div className="empty-actions">{action}</div>}
-    </div>
-  );
-}
-export function Loading() {
-  return (
-    <div className="stack" role="status" aria-label="正在加载">
-      <div className="skeleton skeleton-line" />
-      <div className="skeleton skeleton-line" />
-      <div className="skeleton skeleton-line" />
-    </div>
-  );
+export function Table(props: { items: Row[]; columns: Column[]; onOpen?: (row: Row) => void }) {
+  return <UITable {...props} />;
 }
 export function QueryState<T>({
   query,
@@ -204,33 +50,6 @@ export function QueryState<T>({
       <ErrorNotice error={query.error} retry={() => void query.refetch()} />
     );
   return <>{query.data && children(query.data)}</>;
-}
-export function Header({
-  title,
-  description,
-  actions,
-  back,
-}: {
-  title: string;
-  description?: string;
-  actions?: ReactNode;
-  back?: string;
-}) {
-  return (
-    <header className="page-head">
-      <div>
-        {back && (
-          <a className="btn btn-ghost btn-sm" href={route(back)}>
-            <ArrowLeft className="i" />
-            返回
-          </a>
-        )}
-        <h1 className="page-title">{title}</h1>
-        {description && <p className="page-desc">{description}</p>}
-      </div>
-      <div className="row">{actions}</div>
-    </header>
-  );
 }
 export type Navigation = { href: string; label: string; icon: ReactNode; secondary?: boolean };
 export function Frame({
@@ -544,48 +363,6 @@ export function Form({
     </form>
   );
 }
-export function Dialog({
-  title,
-  children,
-  onClose,
-  wide = false,
-}: {
-  title: string;
-  children: ReactNode;
-  onClose: () => void;
-  wide?: boolean;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const id = useId();
-  useEffect(() => {
-    ref.current?.showModal();
-    return () => ref.current?.close();
-  }, []);
-  return (
-    <dialog
-      className="dialog"
-      data-wide={wide}
-      ref={ref}
-      aria-labelledby={id}
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
-    >
-      <div className="dialog-head row">
-        <h2 className="dialog-title grow" id={id}>
-          {title}
-        </h2>
-        <button
-          className="btn btn-ghost btn-icon"
-          onClick={onClose}
-          aria-label="关闭"
-        >
-          <X className="i" />
-        </button>
-      </div>
-      <div className="dialog-body">{children}</div>
-      <div className="dialog-foot" />
-    </dialog>
-  );
-}
 export function MutationButton({
   label,
   path,
@@ -663,67 +440,6 @@ export function MutationButton({
         </Dialog>
       )}
     </>
-  );
-}
-export type Column = {
-  label: string;
-  render: (row: Row) => ReactNode;
-  numeric?: boolean;
-};
-export function Table({
-  items,
-  columns,
-  onOpen,
-}: {
-  items: Row[];
-  columns: Column[];
-  onOpen?: (row: Row) => void;
-}) {
-  if (!items.length) return <Empty />;
-  return (
-    <div className="table-wrap">
-      <div className="table-scroll">
-        <table className="table">
-          <thead>
-            <tr>
-              {columns.map((c) => (
-                <th key={c.label} className={c.numeric ? "num" : undefined}>
-                  {c.label}
-                </th>
-              ))}
-              {onOpen && (
-                <th>
-                  <span className="sr-only">详情</span>
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((row, i) => (
-              <tr key={row.id || i}>
-                {columns.map((c) => (
-                  <td key={c.label} className={c.numeric ? "num" : undefined}>
-                    {c.render(row)}
-                  </td>
-                ))}
-                {onOpen && (
-                  <td>
-                    <button
-                      className="btn btn-ghost btn-sm"
-                      onClick={() => onOpen(row)}
-                      aria-label={`查看${text(row, "title", text(row, "name", "详情"))}`}
-                    >
-                      查看
-                      <ArrowRight className="i" />
-                    </button>
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
   );
 }
 export function Collection({

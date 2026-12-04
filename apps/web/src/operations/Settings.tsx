@@ -3,6 +3,7 @@ import { Download, Plus, ShieldCheck } from 'lucide-react';
 import { text, type Success } from '../../../../packages/workbench/src/api';
 import { useResource, useRuntime } from '../../../../packages/workbench/src/runtime';
 import { Collection, Dialog, ErrorNotice, Form, Header, MutationButton, QueryState, Status, date } from '../../../../packages/workbench/src/ui';
+import { ShellSwitchSection } from '../../../../packages/app/src/transition/ShellSwitch';
 
 type DeviceRegistration = Success<'/v1/devices', 'post'>;
 type EmailPreference = Success<'/v1/notifications/email-preference'>;
@@ -59,6 +60,7 @@ export function Settings() {
       ]} />
     </section>
     <EmailSettings />
+    <ShellSwitchSection />
     {registering && <Dialog title="登记设备" onClose={() => setRegistering(false)}><Form label="登记并生成凭据" onCancel={() => setRegistering(false)}
       description="为你的本机应用生成独立访问凭据。登记成功后可以下载一次，随后在本机应用中手动导入。"
       fields={[{ name: 'name', label: '设备名称', required: true, maxLength: 100 }]}

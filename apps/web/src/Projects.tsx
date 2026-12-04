@@ -289,7 +289,7 @@ export function ProjectArea({
     </QueryState>
   );
 }
-function Overview({
+export function Overview({
   project,
   canManage,
   canEdit,

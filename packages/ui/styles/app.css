@@ -12,6 +12,8 @@
 /* 一个页面 = 左边（对象头部 + 内容）+ 右边检查器；检查器和对象头部同一行起 */
 .view { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; flex: 1; min-height: 0; }
 .view-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+/* 换明暗的那一帧把时长清零：各控件的颜色过渡长短不一，不清零会闪出半明半暗（packages/app/src/appearance.ts、原型的 setTheme 打开） */
+:root[data-theme-switching] { --t-instant: 0ms; --t-fast: 0ms; --t-base: 0ms; --t-slow: 0ms; --t-spring: 0ms; --t-bouncy: 0ms; --t-scene: 0ms; --t-develop: 0ms; }
 
 /* 标题栏：骨架，没有底色和分隔线。整条是投递区；Mac 上红绿灯在左边，空白处拖动窗口 */
 .titlebar { grid-column: 1 / -1; grid-row: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--sp-3); padding-inline: var(--sp-2); user-select: none; -webkit-user-select: none; transition: background-color var(--t-fast) var(--ease-out); }
@@ -226,3 +228,12 @@ dialog.cmdk::backdrop { background: var(--scrim); }
   .list-row:has(> :is(.btn, .badge, .save-state)) > .grow { flex-basis: calc(100% - 40px); }
   .list-row > .grow + :is(.btn, .badge, .save-state) { margin-left: auto; }
 }
+
+/* ═════════ 10 Safari 18 回退（macOS 15 的内嵌页）：只在浏览器缺这项能力时由 packages/ui/src/compat.ts 打开 ═════════ */
+/* 菜单和浮层：没有锚点定位，脚本按打开它的按钮算好坐标（--pop-top、--pop-left），放不下时上下或左右翻 */
+:root[data-no-anchor] [popover]:is(.menu, .popover) { position: fixed; top: var(--pop-top, 0); left: var(--pop-left, 0); margin: 0; position-area: none; position-try-fallbacks: none; }   /* 后两项 Safari 18 本来就不认；写上是为了在 Chrome 里强制回退时结果一样 */
+:root[data-no-anchor] [popover][data-pop-side="top"] { transform-origin: bottom left; }
+:root[data-no-anchor] [popover][data-pop-align="end"] { transform-origin: top right; }
+:root[data-no-anchor] [popover][data-pop-side="top"][data-pop-align="end"] { transform-origin: bottom right; }
+/* 输入框：没有 field-sizing，脚本按内容算好高度（--autosize-h）；最小、最大高度仍由组件自己的规则管 */
+:root[data-no-field-sizing] :is(.textarea, .composer textarea, .float-panel textarea) { height: var(--autosize-h, auto); }

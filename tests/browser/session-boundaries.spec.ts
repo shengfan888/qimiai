@@ -23,6 +23,6 @@ test('多标签 CSRF 恢复、权限变化草稿保全与失效会话清屏',asy
   const changed=await second.evaluate(async({projectID})=>{const [me,project,csrf]=await Promise.all([fetch('/v1/auth/me?surface=internal').then(r=>r.json()),fetch(`/v1/projects/${projectID}`).then(r=>r.json()),fetch('/v1/auth/csrf?surface=internal').then(r=>r.json())]);const r=await fetch(`/v1/projects/${projectID}/members/${me.id}`,{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf.csrf_token,'Idempotency-Key':crypto.randomUUID(),'If-Match':String(project.revision)},body:JSON.stringify({role:'owner',active:true})});return r.status;},fixture);
   expect(changed).toBe(200);await revalidated;await expect(page.getByLabel('消息内容')).toHaveValue(draft);await expect(page.getByText('未发送文字已在本标签页恢复。权限变化后，附件和对象引用需要重新选择。')).toBeVisible();
   const loggedOut=await second.evaluate(async()=>{const csrf=await fetch('/v1/auth/csrf?surface=internal').then(r=>r.json());const r=await fetch('/v1/auth/logout?surface=internal',{method:'POST',credentials:'include',headers:{'X-CSRF-Token':csrf.csrf_token}});return r.status;});expect(loggedOut).toBe(200);
-  await expect(page.getByRole('link',{name:'使用组织账号登录'})).toBeVisible();await expect(page.getByRole('navigation',{name:'主导航'})).not.toBeVisible();await expect(page.getByLabel('消息内容')).not.toBeVisible();
+  await expect(page.getByRole('link',{name:'使用组织账号登录'})).toBeVisible();await expect(page.locator('[aria-label="主导航"]').first()).not.toBeVisible();await expect(page.getByLabel('消息内容')).not.toBeVisible();
  }finally{await context.close();}
 });

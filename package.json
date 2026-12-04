@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test:browser": "playwright test",
     "check:boundaries": "node tools/frontend/check-boundaries.mjs",
+    "check:shell": "node tools/frontend/check-shell.mjs",
     "build:desktop": "vite build --config apps/desktop/vite.config.ts",
     "prepare:desktop": "npm run build:desktop && node tools/frontend/prepare-desktop.mjs"
   },

@@ -1,0 +1,7 @@
+/* 新界面（工坊 Atelier）唯一的样式入口：各应用入口只引入这一个文件，不再单独引入下面任何一个。
+ * 顺序不能换：尺度 → 方向 → 通用组件 → qimiai 的壳和业务组件。
+ * 旧界面仍走 workbench.css（石墨 ＋ lively.css），两者不会同时加载：入口按"使用新界面"开关只载入其中一个。 */
+@import "./tokens/base.css";
+@import "./tokens/atelier.css";
+@import "./ui.css";
+@import "./app.css";

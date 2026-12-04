@@ -15,7 +15,7 @@
 | 拖入还没存就提示成功；第二次拖入在忙时被静默丢弃 | `StudioShell.tsx:353`、`Workbench.tsx:148-150` | 逐个回执、排队 |
 | Web 拖入文件被丢弃，改成弹导入框 | `apps/web/src/App.tsx:82` | Web 平台适配直接上传 |
 | 随手记正文只在组件内存，切页就丢 | `StudioShell.tsx:145` | 草稿落盘（Mac 走原生，Web 走本页存储并在保存后清除） |
-| 浏览器检查的选择器和新界面不一致，CI 失败 | `tools/frontend/prepare-browser.mjs` | F0 修 |
+| 浏览器检查的选择器和新界面不一致，CI 失败 | `tools/frontend/prepare-browser.mjs` | F0 已修，待 CI |
 
 ## 2. 目标目录
 
@@ -69,14 +69,14 @@ apps/mac/Sources/WorkbenchDesktop/Shell/   Mac 界面壳（见第 6 节）
 
 ### F0 地基（现有界面不变）
 
-- 落地 `atelier.css`、`app.css`（都已写，原型 `docs/design/prototype/` 直接引用）、`styles/index.css`；`packages/app` 骨架：注册表、平台接口、空壳。
-- **兼容底线**：Mac 内嵌页按 macOS 15 的 WKWebView（Safari 18）做，原型只在 Chrome 里看过。Safari 18 缺两样，F0 先补：① 菜单和浮层的锚点定位（`position-area`、`anchor()`，Safari 26 才有）——在 `packages/ui` 加一个小的定位回退，只在 `CSS.supports('anchor-name: --a')` 为假时启用；分段控件和标签页的下划线已有 `@supports` 回退。② 输入框按内容长高（`field-sizing`）——用脚本按内容设高度。其余用到的新特性（`light-dark()`、`:has()`、`@starting-style`、`popover`、`linear()` 曲线）Safari 17.5 起都有。
-- 设置里加"使用新界面"开关：开时 `<html data-dir="atelier">` 并挂载新壳；关时仍是旧界面（石墨 ＋ `lively.css`）。过渡期旧界面只修缺陷。
-- 把 `packages/workbench/src/ui.tsx` 的展示组件搬到 `packages/ui/src`，旧路径先重新导出，避免一次改太多文件。
-- 原生桥客户端加类型和错误码（B0 合同落地前，先给现有操作写类型；落地后改为引用生成物）。
-- 扩充 `tools/frontend/check-boundaries.mjs`：应用之间不互相引用；门户规则不变；功能模块之间只经过 `shared` 和注册表；`packages/ui` 不引用 `workbench`。
-- 修 `tools/frontend/prepare-browser.mjs` 和 `tests/browser` 的选择器漂移，让 CI 的浏览器检查恢复。
-- **验收**：CI 的 `web` 和 `backend` 里的浏览器检查通过；开关打开能看到空壳，关上一切照旧；在 macOS 15 的应用里打开新壳，菜单贴着按钮弹出、输入框能长高。
+- [x] 落地 `atelier.css`、`app.css`（都已写，原型 `docs/design/prototype/` 直接引用）、`styles/index.css`；`packages/app` 骨架：注册表、平台接口、空壳。
+- [x] **兼容底线**：Mac 内嵌页按 macOS 15 的 WKWebView（Safari 18）做，原型只在 Chrome 里看过。Safari 18 缺两样，F0 先补：① 菜单和浮层的锚点定位（`position-area`、`anchor()`，Safari 26 才有）——在 `packages/ui` 加一个小的定位回退，只在 `CSS.supports('anchor-name: --a')` 为假时启用；分段控件和标签页的下划线已有 `@supports` 回退。② 输入框按内容长高（`field-sizing`）——用脚本按内容设高度。其余用到的新特性（`light-dark()`、`:has()`、`@starting-style`、`popover`、`linear()` 曲线）Safari 17.5 起都有。（回退在 `packages/ui/src/compat.ts`；在 Chrome 里设 `localStorage["fde.debug.compat"] = "safari18"` 可强制走回退）
+- [x] 设置里加"使用新界面"开关：开时 `<html data-dir="atelier">` 并挂载新壳；关时仍是旧界面（石墨 ＋ `lively.css`）。过渡期旧界面只修缺陷。（偏好键 `fde.ui.shell`、`fde.ui.theme`；Mac 上存在原生偏好里；云端管理和管理镜像始终用旧界面）
+- [x] 把 `packages/workbench/src/ui.tsx` 的展示组件搬到 `packages/ui/src`，旧路径先重新导出，避免一次改太多文件。
+- [x] 原生桥客户端加类型和错误码（B0 合同落地前，先给现有操作写类型；落地后改为引用生成物）。
+- [x] 扩充 `tools/frontend/check-boundaries.mjs`：应用之间不互相引用；门户规则不变；功能模块之间只经过 `shared` 和注册表；`packages/ui` 不引用 `workbench`。
+- [x] 修 `tools/frontend/prepare-browser.mjs` 和 `tests/browser` 的选择器漂移，让 CI 的浏览器检查恢复。（四处：主导航标在 `<aside>` 上；管理区要先验证密码；新建项目移到 `#/management/projects`；"发布进度给客户"没有入口——这是旧界面的真缺陷，已接回为项目页"里程碑与客户进度"分区）
+- [ ] **验收**：CI 的 `web` 和 `backend` 里的浏览器检查通过；开关打开能看到空壳，关上一切照旧；在 macOS 15 的应用里打开新壳，菜单贴着按钮弹出、输入框能长高。（已验：`npm run check:shell` 在 Chrome 里走通开关、菜单位置、输入框长高、明暗、390px、切回旧界面，强制 Safari 18 回退同样通过；CI 的 `web` 任务已加这一步。未验：CI 的 `backend` 浏览器检查要推送后才跑；macOS 15 真机截图）
 
 ### F1 壳：标题栏、侧栏、检查器、⌘K、投递
 
@@ -194,7 +194,7 @@ apps/mac/Sources/WorkbenchDesktop/Shell/   Mac 界面壳（见第 6 节）
 
 | 阶段 | 状态 | 分支 / PR | 备注 |
 |---|---|---|---|
-| F0 | 未开始 | | `atelier.css`、`app.css` 已写；原型已做（`docs/design/prototype/`） |
+| F0 | 已完成，待 CI 和 macOS 15 验收 | `claude/frontend-f0-foundation` | 新界面空壳在开关后面（默认关）；`npm run check:shell` 通过 |
 | F1 | 未开始 | | |
 | F2 | 未开始 | | 依赖 B2、B3 |
 | F3 | 未开始 | | 依赖 B1 |

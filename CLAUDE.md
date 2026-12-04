@@ -35,6 +35,7 @@
 npm run typecheck
 npm run check:boundaries
 npm run build
+npm run check:shell       # 改了新界面的壳、新旧界面开关或 Safari 18 回退时（CI 的 web 任务也跑）
 npm run test:browser      # 只在改了导航、路由或关键流程时跑
 (cd apps/mac && swift build)   # 改了 Mac 界面壳时
 ```

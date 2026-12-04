@@ -25,6 +25,7 @@
     "packages/workbench/src",
     "packages/viewers/src",
     "packages/ui/src",
+    "packages/app/src",
     "tests/browser",
     "apps/desktop/src"
   ],
