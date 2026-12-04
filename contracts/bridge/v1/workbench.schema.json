@@ -433,7 +433,14 @@
           "type": "string"
         },
         "tool": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
+          ]
         },
         "workspace": {
           "type": "string"
@@ -611,7 +618,14 @@
       "type": "object",
       "properties": {
         "tool": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
+          ]
         },
         "state": {
           "type": "string"
@@ -663,7 +677,14 @@
       "type": "object",
       "properties": {
         "tool": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
+          ]
         },
         "installed": {
           "type": "boolean"
@@ -868,6 +889,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -955,7 +983,11 @@
           ]
         },
         "audience": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "private",
+            "internal"
+          ]
         },
         "materialID": {
           "anyOf": [
@@ -1026,6 +1058,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -1087,6 +1123,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -1174,6 +1217,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -1245,6 +1292,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -1306,6 +1357,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -1400,6 +1458,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -1471,6 +1533,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -1540,6 +1606,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -1627,6 +1700,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -1698,6 +1775,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -1774,6 +1855,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -1861,6 +1949,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -1932,6 +2024,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -1991,6 +2087,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -2078,6 +2181,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -2149,6 +2256,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -2215,6 +2326,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {},
@@ -2295,6 +2413,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -2366,6 +2488,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -2433,6 +2559,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -2527,6 +2660,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -2598,6 +2735,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -2673,7 +2814,14 @@
           "type": "string"
         },
         "method": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ]
         },
         "body": {
           "anyOf": [
@@ -2767,6 +2915,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -2838,6 +2990,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -2914,6 +3070,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -3008,6 +3171,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -3079,6 +3246,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -3137,6 +3308,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -3231,6 +3409,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -3295,6 +3477,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -3375,6 +3561,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -3469,6 +3662,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -3540,6 +3737,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -3598,6 +3799,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -3692,6 +3900,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -3763,6 +3975,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -3821,6 +4037,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -3908,6 +4131,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -3972,6 +4199,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -4032,6 +4263,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -4126,6 +4364,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -4190,6 +4432,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -4249,6 +4495,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -4343,6 +4596,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -4407,6 +4664,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -4481,6 +4742,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -4575,6 +4843,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -4646,6 +4918,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -4713,6 +4989,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -4807,6 +5090,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -4871,7 +5158,11 @@
           ]
         },
         "mode": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "audio",
+            "screen"
+          ]
         },
         "files": {
           "anyOf": [
@@ -4930,6 +5221,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -5024,6 +5322,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -5095,6 +5397,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -5153,6 +5459,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -5247,6 +5560,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -5318,6 +5635,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -5376,6 +5697,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -5470,6 +5798,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -5541,6 +5873,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -5601,6 +5937,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -5695,6 +6038,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -5766,6 +6113,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -5847,6 +6198,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -5941,6 +6299,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -6012,6 +6374,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -6070,6 +6436,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -6164,6 +6537,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -6235,6 +6612,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -6293,6 +6674,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -6387,6 +6775,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -6458,6 +6850,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -6516,6 +6912,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -6610,6 +7013,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -6681,6 +7088,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -6739,6 +7150,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
           ]
         },
         "body": {
@@ -6833,6 +7251,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "private",
+            "internal"
           ]
         },
         "materialID": {
@@ -6904,6 +7326,10 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "audio",
+            "screen"
           ]
         },
         "files": {
@@ -6937,7 +7363,7 @@
       "id": "019a1000-0000-7000-8000-000000000001",
       "op": "assetUpload",
       "expectedActorID": "example",
-      "audience": "example"
+      "audience": "private"
     },
     {
       "id": "019a1000-0000-7000-8000-000000000001",
@@ -6984,7 +7410,7 @@
       "op": "request",
       "expectedActorID": "example",
       "path": "example",
-      "method": "example"
+      "method": "GET"
     },
     {
       "id": "019a1000-0000-7000-8000-000000000001",
@@ -7035,7 +7461,7 @@
       "id": "019a1000-0000-7000-8000-000000000001",
       "op": "captureStart",
       "expectedActorID": "example",
-      "mode": "example"
+      "mode": "audio"
     },
     {
       "id": "019a1000-0000-7000-8000-000000000001",

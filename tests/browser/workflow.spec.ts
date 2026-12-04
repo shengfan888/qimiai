@@ -26,11 +26,11 @@ test.describe("真实客户协作闭环", () => {
         (r) =>
           new URL(r.url()).pathname === path &&
           ["POST", "PATCH", "PUT"].includes(r.request().method()),
-      );
+      ).then(async (response) => ({ status: response.status(), body: await response.text() }));
       await click();
       const r = await pending;
-      expect(r.status(), `${path}: ${await r.text()}`).toBe(200);
-      return r.json();
+      expect(r.status, `${path}: ${r.body}`).toBe(200);
+      return JSON.parse(r.body);
     }
     async function dialogSave(p: Page, path: string, label: string) {
       return mutation(p, path, () =>

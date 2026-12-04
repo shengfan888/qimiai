@@ -176,7 +176,7 @@ public enum SessionContextFiles {
         return (process.terminationStatus, text)
     }
     private static func protectGitContext(workspace: URL, relative: String) throws {
-        var ancestor = workspace, repository: URL?
+        var ancestor = workspace.standardizedFileURL, repository: URL?
         while true {
             var info = stat()
             if lstat(ancestor.appendingPathComponent(".git").path, &info) == 0 {
@@ -184,8 +184,9 @@ public enum SessionContextFiles {
                 repository = ancestor; break
             }
             guard errno == ENOENT else { throw WorkbenchError.io("inspect Git directory", errno) }
-            let parent = ancestor.deletingLastPathComponent()
-            if parent == ancestor { break }; ancestor = parent
+            if ancestor.path == "/" { break }
+            let parent = ancestor.deletingLastPathComponent().standardizedFileURL
+            if parent.path == ancestor.path { break }; ancestor = parent
         }
         guard let repository else { return }
         let (status, output) = try git(["rev-parse", "--path-format=absolute", "--git-path", "info/exclude"], workspace: workspace)

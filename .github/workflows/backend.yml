@@ -81,4 +81,4 @@ jobs:
         working-directory: apps/mac
         run: |
           swift build
-          zsh Scripts/test.sh
+          zsh Scripts/test.sh --no-parallel

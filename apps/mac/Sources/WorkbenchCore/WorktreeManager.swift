@@ -33,8 +33,7 @@ public enum WorktreeManager {
         let worktreesRoot = repoRoot.appendingPathComponent(".fde/worktrees", isDirectory: true)
         try FileDurability.makePrivateDirectory(worktreesRoot)
         let worktreeURL = worktreesRoot.appendingPathComponent(sessionID, isDirectory: true)
-        let shortID = String(sessionID.replacingOccurrences(of: "-", with: "").prefix(12))
-        let branch = "fde/session-" + shortID
+        let branch = "fde/session-" + sessionID
 
         if FileManager.default.fileExists(atPath: worktreeURL.path) {
             // Reattach only if it is already the valid registered worktree for this session.

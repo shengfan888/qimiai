@@ -9,7 +9,7 @@
       "request": "#/$defs/CapabilitiesRequest",
       "result": "#/$defs/CapabilitiesResult",
       "exampleResult": {
-        "tool": "example",
+        "tool": "claude",
         "installed": false,
         "model": {
           "source": "example"
@@ -38,7 +38,7 @@
         "conversation": {
           "id": "example",
           "title": "example",
-          "tool": "example",
+          "tool": "claude",
           "workspace": "example",
           "state": "example",
           "archived": false,
@@ -55,7 +55,7 @@
       "exampleResult": {
         "id": "example",
         "title": "example",
-        "tool": "example",
+        "tool": "claude",
         "workspace": "example",
         "state": "example",
         "archived": false,
@@ -83,7 +83,7 @@
       "exampleResult": {
         "id": "example",
         "title": "example",
-        "tool": "example",
+        "tool": "claude",
         "workspace": "example",
         "state": "example",
         "archived": false,
@@ -97,7 +97,7 @@
       "exampleResult": {
         "id": "example",
         "title": "example",
-        "tool": "example",
+        "tool": "claude",
         "workspace": "example",
         "state": "example",
         "archived": false,
@@ -149,7 +149,7 @@
       "exampleResult": {
         "id": "example",
         "title": "example",
-        "tool": "example",
+        "tool": "claude",
         "workspace": "example",
         "state": "example",
         "archived": false,
@@ -187,7 +187,7 @@
       "exampleResult": {
         "id": "example",
         "title": "example",
-        "tool": "example",
+        "tool": "claude",
         "workspace": "example",
         "state": "example",
         "archived": false,
@@ -215,7 +215,7 @@
       "exampleResult": {
         "id": "example",
         "title": "example",
-        "tool": "example",
+        "tool": "claude",
         "workspace": "example",
         "state": "example",
         "archived": false,
@@ -227,7 +227,7 @@
       "request": "#/$defs/InstallCLIRequest",
       "result": "#/$defs/InstallCLIResult",
       "exampleResult": {
-        "tool": "example",
+        "tool": "claude",
         "state": "example",
         "command": "example"
       }
@@ -455,7 +455,14 @@
           "type": "string"
         },
         "tool": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
+          ]
         },
         "workspace": {
           "type": "string"
@@ -633,7 +640,14 @@
       "type": "object",
       "properties": {
         "tool": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
+          ]
         },
         "state": {
           "type": "string"
@@ -685,7 +699,14 @@
       "type": "object",
       "properties": {
         "tool": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
+          ]
         },
         "installed": {
           "type": "boolean"
@@ -891,7 +912,14 @@
           ]
         },
         "tool": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
+          ]
         },
         "model": {
           "anyOf": [
@@ -1165,6 +1193,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -1431,6 +1466,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -1721,7 +1763,14 @@
           ]
         },
         "tool": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
+          ]
         },
         "model": {
           "anyOf": [
@@ -1982,6 +2031,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -2258,6 +2314,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -2525,6 +2588,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -2792,6 +2862,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -3066,6 +3143,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -3345,6 +3429,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -3624,6 +3715,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -3903,6 +4001,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -4203,6 +4308,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -4483,6 +4595,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -4757,6 +4876,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -5024,6 +5150,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -5297,6 +5430,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -5572,6 +5712,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -5834,6 +5981,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -6101,7 +6255,14 @@
           ]
         },
         "tool": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
+          ]
         },
         "model": {
           "anyOf": [
@@ -6405,6 +6566,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -6674,6 +6842,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -6941,6 +7116,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -7233,6 +7415,13 @@
             {
               "type": "null"
             }
+          ],
+          "enum": [
+            "claude",
+            "codex",
+            "antigravity",
+            "dsh",
+            "piagent"
           ]
         },
         "model": {
@@ -7484,7 +7673,7 @@
     {
       "id": "019a1000-0000-7000-8000-000000000001",
       "op": "capabilities",
-      "tool": "example"
+      "tool": "claude"
     },
     {
       "id": "019a1000-0000-7000-8000-000000000001",
@@ -7498,7 +7687,7 @@
     {
       "id": "019a1000-0000-7000-8000-000000000001",
       "op": "create",
-      "tool": "example",
+      "tool": "claude",
       "workspaceToken": "example"
     },
     {
@@ -7576,7 +7765,7 @@
     {
       "id": "019a1000-0000-7000-8000-000000000001",
       "op": "historyList",
-      "tool": "example",
+      "tool": "claude",
       "workspaceToken": "example"
     },
     {
