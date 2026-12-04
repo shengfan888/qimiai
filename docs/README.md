@@ -40,7 +40,7 @@
 | B5 雷达、OCR、搜索 | GPT | 未开始 | |
 | B6 项目闭环接口 | GPT | 未开始 | |
 | B7 运维与安全 | GPT | 未开始 | 接入真实客户资料前必须完成 |
-| F0 地基 | Claude | 已完成，待 CI 和 macOS 15 验收 | 分支 `claude/frontend-f0-foundation`。设置里有"使用新界面"开关（默认关）：打开是新界面的空壳，关上旧界面照旧；`npm run check:shell` 在 Chrome 里验过开关、Safari 18 回退和切回。另修了旧项目页丢掉的"发布进度给客户"入口（项目页"里程碑与客户进度"分区） |
+| F0 地基 | Claude | 已完成，待 CI 和 macOS 15 验收 | 分支 `claude/frontend-f0-foundation`。设置里有"使用新界面"开关（默认关）：打开是新界面的空壳，关上旧界面照旧；`npm run check:shell` 在 Chrome 里验过开关、Safari 18 回退和切回。另修了旧项目页的两个缺陷："发布进度给客户"入口丢了（接回为"里程碑与客户进度"分区）；同一项目里换网址时停在旧分区 |
 | F1 壳 | Claude | 未开始 | |
 | F2 会话与输入框 | Claude | 未开始 | 依赖 B2、B3 |
 | F3 Mac 采集 | Claude | 未开始 | 依赖 B1 |

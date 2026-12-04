@@ -75,7 +75,7 @@ apps/mac/Sources/WorkbenchDesktop/Shell/   Mac 界面壳（见第 6 节）
 - [x] 把 `packages/workbench/src/ui.tsx` 的展示组件搬到 `packages/ui/src`，旧路径先重新导出，避免一次改太多文件。
 - [x] 原生桥客户端加类型和错误码（B0 合同落地前，先给现有操作写类型；落地后改为引用生成物）。
 - [x] 扩充 `tools/frontend/check-boundaries.mjs`：应用之间不互相引用；门户规则不变；功能模块之间只经过 `shared` 和注册表；`packages/ui` 不引用 `workbench`。
-- [x] 修 `tools/frontend/prepare-browser.mjs` 和 `tests/browser` 的选择器漂移，让 CI 的浏览器检查恢复。（四处：主导航标在 `<aside>` 上；管理区要先验证密码；新建项目移到 `#/management/projects`；"发布进度给客户"没有入口——这是旧界面的真缺陷，已接回为项目页"里程碑与客户进度"分区）
+- [x] 修 `tools/frontend/prepare-browser.mjs` 和 `tests/browser` 的选择器漂移，让 CI 的浏览器检查恢复。（四处：主导航标在 `<aside>` 上；管理区要先验证密码；新建项目移到 `#/management/projects`；"发布进度给客户"没有入口。顺带修了旧项目页的两个真缺陷：这组入口接回为"里程碑与客户进度"分区；同一项目里换网址（深链接、前进后退）时页面停在旧分区，改为跟着网址换）
 - [ ] **验收**：CI 的 `web` 和 `backend` 里的浏览器检查通过；开关打开能看到空壳，关上一切照旧；在 macOS 15 的应用里打开新壳，菜单贴着按钮弹出、输入框能长高。（已验：`npm run check:shell` 在 Chrome 里走通开关、菜单位置、输入框长高、明暗、390px、切回旧界面，强制 Safari 18 回退同样通过；CI 的 `web` 任务已加这一步。未验：CI 的 `backend` 浏览器检查要推送后才跑；macOS 15 真机截图）
 
 ### F1 壳：标题栏、侧栏、检查器、⌘K、投递

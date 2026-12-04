@@ -37,6 +37,16 @@ const ONE_PAGER_VIEWS = [
   { id: 'sentinel', label: '行业哨兵', icon: Radio },
 ] as const;
 
+/** 网址里的栏目 → 一页上的大分区：旧链接全部可用（FEATURE_MAP 2.5） */
+function viewFor(tab: string) {
+  if (['requirements', 'tasks', 'submissions', 'materials', 'scope'].includes(tab)) return 'work';
+  if (['assets', 'conversations', 'intelligence', 'executions'].includes(tab)) return 'materials';
+  if (['releases', 'deliveries', 'progress', 'settings'].includes(tab)) return 'delivery';
+  if (tab === 'sentinel') return 'sentinel';
+  return 'onepager';
+}
+const subTabFor = (tab: string) => (tab === 'overview' ? 'tasks' : tab);
+
 export function ProjectOnePager({
   projectID,
   tab = 'overview',
@@ -50,14 +60,16 @@ export function ProjectOnePager({
   const refresh = useRefresh();
   const studio = useStudio();
 
-  const [view, setView] = useState<string>(() => {
-    if (['requirements', 'tasks', 'submissions', 'materials', 'scope'].includes(tab)) return 'work';
-    if (['assets', 'conversations', 'intelligence', 'executions'].includes(tab)) return 'materials';
-    if (['releases', 'deliveries', 'progress', 'settings'].includes(tab)) return 'delivery';
-    if (tab === 'sentinel') return 'sentinel';
-    return 'onepager';
-  });
-  const [subTab, setSubTab] = useState(tab === 'overview' ? 'tasks' : tab);
+  const [view, setView] = useState<string>(() => viewFor(tab));
+  const [subTab, setSubTab] = useState(() => subTabFor(tab));
+  // 同一项目里换网址（深链接、前进后退）时这个组件不会重新挂载：网址的栏目变了就跟着换分区，
+  // 否则停在旧分区。页面里点分区按钮不改网址，不受影响。
+  const [routeTab, setRouteTab] = useState(tab);
+  if (routeTab !== tab) {
+    setRouteTab(tab);
+    setView(viewFor(tab));
+    setSubTab(subTabFor(tab));
+  }
 
   const projectQuery = useResource<Row>(`/v1/projects/${projectID}`);
   const briefQuery = useResource<BriefDoc>(`/v1/projects/${projectID}/brief`);
