@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from export_bridge_contracts import export as export_bridge
 from fde.core.contract_checks import root_fields, validate_contract
 from fde.core.openapi import METHODS
 from fde.main import app
@@ -65,6 +66,7 @@ def export(check=False, typescript=False):
             path.write_text(content, encoding="utf-8", newline="\n")
     if typescript:
         check_typescript(spec)
+    export_bridge(check)
     print(("API and event contracts are consistent" if check else "API and event contracts exported") + f" ({evidence})")
 
 

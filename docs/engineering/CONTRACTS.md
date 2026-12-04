@@ -61,6 +61,8 @@ type BridgeReply =
 | `unavailable` | 本机服务没就绪、离线 | 显示状态，`retryable: true` 时可重试 |
 | `tooLarge` | 超出限制；`details.limit` | 写明限制 |
 | `identityChanged` | 账号切换了 | 刷新页面状态 |
+| `permissionDenied` | 身份仍有效，但没有此操作的权限 | 显示原因，不自动重试 |
+| `unknownOutcome` | 写入后丢失回执，结果不确定 | 查看对象当前状态，不自动重发 |
 | `cancelled` | 你取消了 | 不提示 |
 | `internal` | 其他 | "出错了"＋可复制的诊断编号 |
 
@@ -328,4 +330,5 @@ interface FileToken { token: string; name: string; bytes: number; kind: 'file' |
 |---|---|---|---|
 | 2026-12-03 | 草案 | 首次写下合同；桥封包、错误码、状态词表、操作清单 | Claude |
 | 2026-12-03 | B0 兼容基线 | 校准响应事件名、Pi 标识、会话字段及既有返回；明确 Windows 合同检查与解析能力边界 | GPT |
+| 2026-12-03 | 桥 v1.1 候选 | 51 个既有操作的请求/结果结构、13 个事件、生成 TypeScript；新增版本握手及错误码，保留旧字段和响应事件；`permissionDenied` 与 `unknownOutcome` 区分权限拒绝和未知写结果 | GPT |
 | （B0 完成时） | 桥 v1.1 冻结 | `contracts/bridge/v1` 落地；`bootstrap` 加 `bridgeVersion`、`capabilities`；回复加 `errorCode`、`retryable` | GPT |

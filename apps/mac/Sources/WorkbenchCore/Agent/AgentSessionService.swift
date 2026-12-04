@@ -1,6 +1,4 @@
-import AppKit
 import Foundation
-import WorkbenchCore
 import CryptoKit
 
 private struct ChatMessage: Codable {
@@ -22,7 +20,7 @@ private struct ChatDocument: Codable {
     var attachments: [ChatAttachment] = []
 }
 
-@MainActor final class DesktopChatAdapter {
+@MainActor public final class AgentSessionService {
     private let catalog: () throws -> ConversationCatalog
     private let changed: () -> Void
     private let backend: () -> BackendClient?
@@ -50,8 +48,8 @@ private struct ChatDocument: Codable {
     private var shutdown: Task<Void, Never>?
     private var documents: [String: ChatDocument] = [:]
     private var generation = 0
-    private var browsers: [PreviewBrowser] = []
-    init(catalog: @escaping () throws -> ConversationCatalog, changed: @escaping () -> Void, backend: @escaping () -> BackendClient? = { nil }, installer: CLIInstaller = CLIInstaller()) { self.catalog = catalog; self.changed = changed; self.backend = backend; self.installer = installer }
+    private let presenter: any AgentSessionPresenter
+    public init(catalog: @escaping () throws -> ConversationCatalog, changed: @escaping () -> Void, backend: @escaping () -> BackendClient? = { nil }, installer: CLIInstaller = CLIInstaller(), presenter: any AgentSessionPresenter) { self.presenter = presenter; self.catalog = catalog; self.changed = changed; self.backend = backend; self.installer = installer }
 
     private func json<T: Encodable>(_ value: T) throws -> JSONValue {
         let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601
@@ -78,7 +76,7 @@ private struct ChatDocument: Codable {
         return .object(row)
     }
     private func isRunning(_ id: String) -> Bool { processes[id] != nil || dshRunning.contains(id) }
-    func handle(_ request: NativeAgentBridgeRequest) async throws -> JSONValue {
+    public func handle(_ request: NativeAgentBridgeRequest) async throws -> JSONValue {
         guard shutdown == nil else { throw WorkbenchError.unavailable("正在结束当前账号的会话") }
         let scope = try catalog().namespace
         switch request.op {
@@ -140,9 +138,7 @@ private struct ChatDocument: Codable {
             return result
         case "openBrowser":
             let url = try TerminalBoundary.link(request.text ?? "")
-            browsers.removeAll { $0.window?.isVisible != true }
-            guard browsers.count < 12 else { throw WorkbenchError.unavailable("请先关闭一个网页预览窗口") }
-            browsers.append(PreviewBrowser(url: url))
+            try presenter.openBrowser(url)
             return .object(["opened": .bool(true)])
         case "installStatus":
             let list = await installer.allStatuses()
@@ -173,8 +169,7 @@ private struct ChatDocument: Codable {
             return try json(capabilities)
         case "list": return .object(["items": .array(try catalog().all().map(output))])
         case "chooseWorkspace":
-            let panel = NSOpenPanel(); panel.title = "选择 Agent 工作区"; panel.prompt = "选择工作区"; panel.canChooseDirectories = true; panel.canChooseFiles = false
-            guard panel.runModal() == .OK, var url = panel.url else { throw WorkbenchError.invalid("已取消目录选择") }
+            guard var url = try presenter.chooseWorkspace() else { throw WorkbenchError.invalid("已取消目录选择") }
             guard try catalog().namespace == scope else { throw WorkbenchError.permission("账号已变化，请重新选择") }
             if let name = request.directoryName, !name.isEmpty {
                 guard name != ".", name != "..", !name.contains("/"), !name.contains("\\"), !name.contains("\0"), name.utf8.count <= 200 else { throw WorkbenchError.invalid("请填写一个子目录名称") }
@@ -281,11 +276,10 @@ private struct ChatDocument: Codable {
             let value = try record(request.conversationID)
             var files: [(String, Data)] = []
             if request.op == "chooseFiles" {
-                let panel = NSOpenPanel(); panel.title = "添加到会话"; panel.canChooseDirectories = false; panel.allowsMultipleSelection = true
-                guard panel.runModal() == .OK else { return .object(["items": .array([])]) }
+                guard let urls = try presenter.chooseFiles() else { return .object(["items": .array([])]) }
                 guard try catalog().namespace == scope else { throw WorkbenchError.permission("账号已变化，未添加附件") }
-                guard panel.urls.count <= 20 else { throw WorkbenchError.invalid("每次最多添加 20 个文件") }
-                for url in panel.urls {
+                guard urls.count <= 20 else { throw WorkbenchError.invalid("每次最多添加 20 个文件") }
+                for url in urls {
                     let info = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
                     guard info.isRegularFile == true, (info.fileSize ?? 0) <= 10 * 1024 * 1024 else { throw WorkbenchError.invalid("每个附件需为 10 MB 以内的普通文件") }
                     files.append((url.lastPathComponent, try Data(contentsOf: url)))
@@ -361,12 +355,7 @@ private struct ChatDocument: Codable {
         return target
     }
     private func confirm(_ options: LocalCLIOptions, workspace: String) throws {
-        let alert = NSAlert(); alert.messageText = "使用 \(options.tool.title) 开始会话？"
-        alert.informativeText = "工作区：\(workspace)\n模型：\(options.model.isEmpty ? "CLI 默认" : options.model) · 强度：\(options.effort.isEmpty ? "沿用 CLI 配置" : options.effort)\n\n" + (options.fullAccess ? "完全访问：CLI 将以当前 Mac 用户权限执行命令和修改文件。此选项仅作用于这个本机会话。" : "受限模式：Codex 只读；Claude 遵循本机已有工具规则，遇到需要确认的操作直接拒绝。")
-        alert.addButton(withTitle: "使用此配置"); alert.addButton(withTitle: "取消")
-        if options.tool == .piagent { alert.informativeText = "工作区：\(workspace)\n模型：\(options.model.isEmpty ? "Pi 默认" : options.model) · 强度：\(options.effort.isEmpty ? "沿用 CLI 配置" : options.effort)\n\nPi 沿用自身的工具权限；工作台不提供额外沙箱或权限开关。职能预设只影响任务说明。" }
-        if options.tool == .dsh { alert.informativeText = "工作区：\(workspace)\nDSH 沿用本机配置与工具规则。" + (options.fullAccess ? "对 ACP 发出的确认请求自动选择仅本次允许。" : "对 ACP 发出的确认请求逐次询问。") + "这不会额外创建系统沙箱。" }
-        guard alert.runModal() == .alertFirstButtonReturn else { throw WorkbenchError.invalid("已取消会话配置") }
+        try presenter.confirm(options, workspace: workspace)
     }
     private func start(_ record: LocalConversation, text: String, attachmentIDs: [String]) async throws {
         guard !isRunning(record.id), !configuring.contains(record.id), !record.archived, let options = record.options, try catalog().messageData(record.id) != nil else { throw WorkbenchError.conflict("此会话不可发送，请等待本轮或设置更新结束，或恢复归档") }
@@ -526,10 +515,7 @@ private struct ChatDocument: Codable {
     }
     private func dshPermission(_ request: DSHACPPermissionRequest, id: String, epoch: Int) -> String? {
         guard generation == epoch, dshRunning.contains(id), shutdown == nil else { return nil }
-        let alert = NSAlert(); alert.messageText = "DSH 请求执行工具"; alert.informativeText = request.title
-        alert.addButton(withTitle: "仅本次允许"); alert.addButton(withTitle: "拒绝")
-        let allowed = alert.runModal() == .alertFirstButtonReturn
-        return request.options.first { $0.kind == (allowed ? "allow_once" : "reject_once") }?.id
+        return presenter.permission(request)
     }
     private static let inlineMessageLimit = 100_000
     private func persistFullMessage(_ fullText: String, conversationID: String, messageID: String) -> String? {
@@ -609,7 +595,7 @@ private struct ChatDocument: Codable {
             try catalog().save(value); changed()
         } catch { }
     }
-    func deactivate() async {
+    public func deactivate() async {
         if let shutdown { await shutdown.value; return }
         generation += 1
         let running = processes, acp = dshConnections, activeACP = dshRunning, stores = runCatalogs, cached = documents
@@ -631,6 +617,6 @@ private struct ChatDocument: Codable {
         shutdown = task; await task.value
         processes.removeAll(); runCatalogs.removeAll(); documents.removeAll(); workspaces.removeAll(); historySources.removeAll(); completed.removeAll(); failed.removeAll()
         dshConnections.removeAll(); dshConnectionAccess.removeAll(); dshInitializations.removeAll(); configuring.removeAll(); dshRunning.removeAll(); dshCancelled.removeAll(); dshSendTasks.removeAll(); dshTurns.removeAll()
-        for browser in browsers { browser.close() }; browsers.removeAll(); shutdown = nil
+        presenter.closeBrowsers(); shutdown = nil
     }
 }

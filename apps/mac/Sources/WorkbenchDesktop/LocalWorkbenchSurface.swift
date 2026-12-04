@@ -73,17 +73,13 @@ private final class WorkbenchResourceHandler: NSObject, WKURLSchemeHandler {
         guard let object = message.body as? [String: Any], let id = object["id"] as? String, UUID(uuidString: id) != nil else { return }
         let channel = message.name
         Task {
-            var reply: [String: Any] = ["id": id]
-            do {
-                let result: JSONValue
-                if channel == "agentSession", let handler = onAgentRequest { result = try await handler(NativeAgentBridgeRequest.decode(object)) }
-                else if channel == "workbench", let handler = onWorkbenchRequest { result = try await handler(WorkbenchBridgeRequest.decode(object)) }
-                else { throw WorkbenchError.unavailable("本地工作台尚未就绪") }
-                reply["ok"] = true; reply["result"] = try JSONSerialization.jsonObject(with: JSONEncoder().encode(result), options: [.fragmentsAllowed])
-            } catch { reply["ok"] = false; reply["error"] = safeFailure(error) }
+            let reply = await BridgeTransport.reply(channel: channel, body: object, agent: onAgentRequest, workbench: onWorkbenchRequest)
             guard generation == epoch, let current = webView.url, LocalWorkbenchOrigin.allows(current) else { return }
-            let event = channel == "agentSession" ? "fde-agent-response" : "fde-workbench-response"
-            _ = try? await webView.callAsyncJavaScript("window.dispatchEvent(new CustomEvent(event, {detail:reply}));", arguments: ["event": event, "reply": reply], in: nil, contentWorld: .page)
+            do {
+                let event = try BridgeContract.responseEvent(channel: channel)
+                let value = try JSONSerialization.jsonObject(with: JSONEncoder().encode(reply), options: [.fragmentsAllowed])
+                _ = try await webView.callAsyncJavaScript("window.dispatchEvent(new CustomEvent(event, {detail:reply}));", arguments: ["event": event, "reply": value], in: nil, contentWorld: .page)
+            } catch { failure = "本机回执未送达，请查看操作状态；不会自动重试。" }
         }
     }
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {

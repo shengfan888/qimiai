@@ -59,9 +59,11 @@ B0 基线与拆分（先做，阻塞其他包）
 
 - [x] Windows 合同检查可执行；文档解析缺少 `resource` 时明确不可用，保留原件，不降级隔离。
 - [x] B0.8：21 条域边界检查通过。`materials` 是聚合服务，实际没有 `materials.models`，不创建占位模型；所有真实模型域均纳入约束。
-- [ ] B0.1：CI 指定镜像已提供的 Xcode 26.2，并增加 `swift build`；待 Mac CI 结果。
-- [ ] B0.2–B0.7、B0.9：桥合同、服务拆分与样例验证。
-- 本机已通过 ruff、lint-imports、API/事件合同与 234 个 TypeScript 返回结构检查、2 个解析边界用例。完整数据库/浏览器及 Mac 检查由 CI 继续验证。
+- [ ] B0.1：CI 指定 Xcode 26.2，并增加 `swift build`；ARM 运行器因容量不足未启动，改用同工具链的 `macos-15-intel`，待结果。
+- [x] B0.2–B0.4、B0.6：会话和资料业务进入 Core，原生弹窗原样移入 LegacyPresenters，桥只转发与编码。
+- [ ] B0.5：提示认领和采集归属持久化已进入 Core；其余采集与窗口状态继续拆分。
+- [x] B0.7、B0.9：51 个现有操作、13 个事件的 JSON Schema 与 TypeScript 声明；生成检查覆盖 Swift 操作白名单，保留旧响应字段和事件名。
+- 本机已通过 ruff、lint-imports、API/桥合同与 234 个 TypeScript 返回结构检查、6 个 Python 针对性用例、前端构建。首轮 CI 47267649097 的 backend（含数据库和浏览器）、web 通过；Swift 新增用例与拆分仍待 Mac CI。未进行 Mac 真机录制、CLI、导入和管理分区手动验收。
 
 ## B1 采集与投递
 

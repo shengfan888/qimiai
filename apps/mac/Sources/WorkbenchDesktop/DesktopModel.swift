@@ -9,7 +9,6 @@ struct IntentReview: Identifiable { let id = UUID(); let execution: ValidatedExe
 struct BriefReview: Identifiable { let id = UUID(); let sendKey = Identifiers.uuid7(); let brief: ReviewedExecutionBrief; let coordinator: ExecutionCoordinator; let canSend: Bool }
 struct V42DesktopTrust: Decodable { let policy: V42ReleasePolicy; let linkedV42UserID: String; let verifiedTargetFeatures: [String: Set<String>] }
 struct ProjectChoice: Identifiable { let id: String; let name: String }
-private struct CaptureMaterialOrigin: Codable { let recordingID: String; let accountID: String? }
 struct ResourceReview: Identifiable { let id = UUID(); let title: String; let text: String }
 enum DesktopPage: String, CaseIterable, Identifiable {
     case workbench = "工作台", management = "管理中心", terminal = "终端", sync = "文件同步", recording = "录制", settings = "设置"
@@ -139,8 +138,7 @@ enum DesktopPage: String, CaseIterable, Identifiable {
         do {
             foregroundCapture = try ForegroundCaptureHost(directory: configuration.stateDirectory.appendingPathComponent("foreground-capture"), mainBundleID: configuration.mainBundleID)
             captureSnapshot = try foregroundCapture?.snapshot()
-            let origins = try foregroundCapture?.journal.store.all(CaptureMaterialOrigin.self, namespace: "capture-material-origins") ?? []
-            captureOrigins = Dictionary(uniqueKeysWithValues: origins.map { ($0.recordingID, $0) })
+            if let foregroundCapture { captureOrigins = try CaptureOwnershipStore(store: foregroundCapture.journal.store).snapshot() }
         } catch { captureFailure = safeFailure(error) }
         reloadConversations()
         Task { [weak self] in
@@ -390,18 +388,12 @@ enum DesktopPage: String, CaseIterable, Identifiable {
         case "nativeLogin": loginNative(); result = .object(["started": .bool(true)])
         case "capturePromptClaim":
             guard page == .workbench, NSApp.isActive, workbench.webView.window?.isVisible == true, let id = request.materialID else { return .object(["claimed": .bool(false)]) }
-            let catalog = try currentMaterials(), namespace = try currentMaterials().namespace + ":capture-prompts"
-            let claimed = try catalog.store.transaction {
-                guard try catalog.store.get(String.self, namespace: namespace, key: "pending") == id,
-                      try catalog.store.get(Bool.self, namespace: namespace, key: "claimed:" + id) != true else { return false }
-                try catalog.store.put(true, namespace: namespace, key: "claimed:" + id)
-                try catalog.store.removeDocument(namespace: namespace, key: "pending"); return true
-            }
+            let claimed = try CapturePromptStore(catalog: currentMaterials()).claim(id)
             result = .object(["claimed": .bool(claimed)])
         case "status":
             var capture: [String: JSONValue] = ["available": .bool(foregroundCapture != nil), "state": .string(captureSnapshot?.status.recordingState.rawValue ?? "stopped")]
             if let id = captureSnapshot?.activeSessionID, allRecordings.contains(where: { $0.id == id }) { capture["activeSessionID"] = .string(id) }
-            if let pending = try currentMaterials().store.get(String.self, namespace: currentMaterials().namespace + ":capture-prompts", key: "pending") { capture["pendingAssignmentID"] = .string(pending) }
+            if let pending = try CapturePromptStore(catalog: currentMaterials()).pending() { capture["pendingAssignmentID"] = .string(pending) }
             if foregroundCapture == nil { capture["notice"] = .string(captureFailure ?? "本机采集暂不可用") }
             result = .object(["actor": nativeActor, "cloudConnected": .bool(client != nil), "capture": .object(capture), "pendingMaterials": .integer(Int64(try currentMaterialWorkspace().catalogs.filter { $0.cloudScope }.flatMap { try $0.all() }.filter { ["pending", "error"].contains($0.syncState) }.count))])
         case "captureStart":
@@ -835,13 +827,7 @@ enum DesktopPage: String, CaseIterable, Identifiable {
         }
         do {
             if !connectionClosing, ![RecordingState.recording, .paused, .prepared].contains(captureSnapshot?.status.recordingState ?? .stopped), let latest = allRecordings.filter({ [.stopped, .interrupted].contains($0.state) }).max(by: { $0.startedAt < $1.startedAt }) {
-                let catalog = try currentMaterials(), namespace = try currentMaterials().namespace + ":capture-prompts"
-                try catalog.store.transaction {
-                    if try catalog.store.get(String.self, namespace: namespace, key: "observed") != latest.id {
-                        try catalog.store.put(latest.id, namespace: namespace, key: "observed")
-                        if try catalog.store.get(Bool.self, namespace: namespace, key: "claimed:" + latest.id) != true { try catalog.store.put(latest.id, namespace: namespace, key: "pending") }
-                    }
-                }
+                try CapturePromptStore(catalog: currentMaterials()).observe(latest.id)
             }
             if let failure = agentSnapshot?.status.lastFailure { notify(key: "agent:" + failure, title: "后台处理需要检查", body: "打开文件同步查看当前状态。") }
         } catch { captureFailure = safeFailure(error) }
@@ -955,10 +941,8 @@ enum DesktopPage: String, CaseIterable, Identifiable {
         }
     }
     private func rememberCaptureOrigin(_ id: String, accountID: String?) throws {
-        let origin = CaptureMaterialOrigin(recordingID: id, accountID: accountID)
         guard let foregroundCapture else { throw WorkbenchError.unavailable("本机录制宿主不可用") }
-        try foregroundCapture.journal.store.put(origin, namespace: "capture-material-origins", key: id)
-        captureOrigins[id] = origin
+        captureOrigins[id] = try CaptureOwnershipStore(store: foregroundCapture.journal.store).remember(id, accountID: accountID)
     }
     private func finishForegroundCapture(pause: Bool) async throws {
         guard let foregroundCapture, let id = captureSnapshot?.activeSessionID else { throw WorkbenchError.unavailable("没有活动录制。") }

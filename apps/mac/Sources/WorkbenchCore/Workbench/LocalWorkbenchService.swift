@@ -1,12 +1,12 @@
-import AppKit
+import Foundation
 import UniformTypeIdentifiers
-import WorkbenchCore
 
-@MainActor final class DesktopWorkbenchAdapter {
+@MainActor public final class LocalWorkbenchService {
+    private let presenter: any WorkbenchPresenter
     private let catalog: () throws -> LocalMaterialCatalog
     private let client: () -> BackendClient?
     private let uploads: () throws -> LocalAssetUploadQueue
-    init(catalog: @escaping () throws -> LocalMaterialCatalog, client: @escaping () -> BackendClient?, uploads: @escaping () throws -> LocalAssetUploadQueue) { self.catalog = catalog; self.client = client; self.uploads = uploads }
+    public init(catalog: @escaping () throws -> LocalMaterialCatalog, client: @escaping () -> BackendClient?, uploads: @escaping () throws -> LocalAssetUploadQueue, presenter: any WorkbenchPresenter) { self.presenter = presenter; self.catalog = catalog; self.client = client; self.uploads = uploads }
     private func json<T: Encodable>(_ value: T) throws -> JSONValue {
         let encoder = JSONEncoder(); encoder.dateEncodingStrategy = .iso8601
         return try JSONDecoder().decode(JSONValue.self, from: encoder.encode(value))
@@ -16,7 +16,7 @@ import WorkbenchCore
         for key in ["storageName", "cloudRevision", "syncBlocked"] { fields.removeValue(forKey: key) }
         return .object(fields)
     }
-    func handle(_ request: WorkbenchBridgeRequest) async throws -> JSONValue {
+    public func handle(_ request: WorkbenchBridgeRequest) async throws -> JSONValue {
         let catalog = try catalog()
         switch request.op {
         case "assetUploadRead": return try await uploads().read(request.uploadID ?? "")
@@ -27,9 +27,7 @@ import WorkbenchCore
             if let materialID = request.materialID {
                 let material = try catalog.record(materialID); source = try catalog.url(material); mime = material.mimeType
             } else {
-                let panel = NSOpenPanel(); panel.title = request.assetID == nil ? "上传项目资料" : "上传新的固定版本"; panel.canChooseDirectories = false; panel.canChooseFiles = true; panel.allowsMultipleSelection = false
-                panel.message = audience == "internal" ? "此资料将按你选择的项目内部权限上传。" : "此资料以本人私有范围上传。"
-                guard panel.runModal() == .OK, let selected = panel.url else { throw WorkbenchError.invalid("已取消上传选择") }
+                guard let selected = try presenter.chooseUpload(newAsset: request.assetID == nil, audience: audience) else { throw WorkbenchError.invalid("已取消上传选择") }
                 guard try self.catalog().namespace == catalog.namespace else { throw WorkbenchError.permission("identity_changed：账号已变化") }
                 source = selected; mime = UTType(filenameExtension: selected.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
             }
@@ -39,8 +37,7 @@ import WorkbenchCore
             guard let client = client(), let versionID = request.versionID else { throw WorkbenchError.unavailable("not_connected：请先连接云端账号") }
             var destination: URL?
             if request.op == "assetExport" {
-                let panel = NSSavePanel(); panel.title = "下载资料到本机"; panel.nameFieldStringValue = "asset-" + versionID
-                guard panel.runModal() == .OK, let selected = panel.url else { return .object(["saved": .bool(false)]) }
+                guard let selected = try presenter.chooseExport(versionID: versionID) else { return .object(["saved": .bool(false)]) }
                 destination = selected
             }
             let temporary = FileManager.default.temporaryDirectory.appendingPathComponent("fde-asset-" + UUID().uuidString)
@@ -71,7 +68,7 @@ import WorkbenchCore
             return try output(catalog.saveNote(id: request.materialID, title: request.title ?? "", text: request.text ?? "", revision: request.revision, projectID: request.projectID, sourceURL: request.sourceURL, sourceReference: request.sourceReference))
         case "materialAssign": return try output(catalog.assign(request.materialID ?? "", projectID: request.projectID.flatMap { $0.isEmpty ? nil : $0 }, revision: request.revision))
         case "materialOpen":
-            let value = try catalog.record(request.materialID ?? ""); NSWorkspace.shared.activateFileViewerSelecting([try catalog.url(value)])
+            let value = try catalog.record(request.materialID ?? ""); presenter.reveal(try catalog.url(value))
             return .object(["opened": .bool(true)])
         case "materialPreview":
             let value = try catalog.record(request.materialID ?? ""); var fields: [String: JSONValue] = ["mimeType": .string(value.mimeType)]
@@ -90,10 +87,9 @@ import WorkbenchCore
                     let url = root.appendingPathComponent(String(index)).appendingPathComponent(file.name); try FileDurability.writeAtomically(data, to: url); urls.append(url)
                 }
             } else {
-                let panel = NSOpenPanel(); panel.title = "导入本地资料"; panel.canChooseFiles = true; panel.canChooseDirectories = false; panel.allowsMultipleSelection = true
-                guard panel.runModal() == .OK else { return .object(["items": .array([])]) }
+                guard let selected = try presenter.chooseImport() else { return .object(["items": .array([])]) }
                 guard try self.catalog().namespace == catalog.namespace else { throw WorkbenchError.permission("账号已变化，未导入资料") }
-                guard panel.urls.count <= 20 else { throw WorkbenchError.invalid("每次最多导入 20 个文件") }; urls = panel.urls
+                guard selected.count <= 20 else { throw WorkbenchError.invalid("每次最多导入 20 个文件") }; urls = selected
             }
             var items: [JSONValue] = []
             for url in urls {

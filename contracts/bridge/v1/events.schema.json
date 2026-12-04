@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-typescript-prefix": "BridgeEvent",
+  "$defs": {
+    "Event0": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-workbench-changed"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event1": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-workbench-identity"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event2": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-materials-changed"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event3": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-permissions-changed"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event4": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-logout"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event5": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-online"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event6": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-admin-locked"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event7": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-quick-capture"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event8": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-agent-changed"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event9": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-cli-changed"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event10": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-agent-roles"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event11": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-agent-draft"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    },
+    "Event12": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "const": "fde-agent-active"
+        },
+        "detail": {}
+      },
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Event0"
+    },
+    {
+      "$ref": "#/$defs/Event1"
+    },
+    {
+      "$ref": "#/$defs/Event2"
+    },
+    {
+      "$ref": "#/$defs/Event3"
+    },
+    {
+      "$ref": "#/$defs/Event4"
+    },
+    {
+      "$ref": "#/$defs/Event5"
+    },
+    {
+      "$ref": "#/$defs/Event6"
+    },
+    {
+      "$ref": "#/$defs/Event7"
+    },
+    {
+      "$ref": "#/$defs/Event8"
+    },
+    {
+      "$ref": "#/$defs/Event9"
+    },
+    {
+      "$ref": "#/$defs/Event10"
+    },
+    {
+      "$ref": "#/$defs/Event11"
+    },
+    {
+      "$ref": "#/$defs/Event12"
+    }
+  ],
+  "examples": [
+    {
+      "name": "fde-workbench-changed"
+    },
+    {
+      "name": "fde-workbench-identity"
+    },
+    {
+      "name": "fde-materials-changed"
+    },
+    {
+      "name": "fde-permissions-changed"
+    },
+    {
+      "name": "fde-logout"
+    },
+    {
+      "name": "fde-online"
+    },
+    {
+      "name": "fde-admin-locked"
+    },
+    {
+      "name": "fde-quick-capture"
+    },
+    {
+      "name": "fde-agent-changed"
+    },
+    {
+      "name": "fde-cli-changed"
+    },
+    {
+      "name": "fde-agent-roles"
+    },
+    {
+      "name": "fde-agent-draft"
+    },
+    {
+      "name": "fde-agent-active"
+    }
+  ]
+}
