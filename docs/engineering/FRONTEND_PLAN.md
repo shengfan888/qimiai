@@ -15,7 +15,7 @@
 | 拖入还没存就提示成功；第二次拖入在忙时被静默丢弃 | `StudioShell.tsx:353`、`Workbench.tsx:148-150` | 逐个回执、排队 |
 | Web 拖入文件被丢弃，改成弹导入框 | `apps/web/src/App.tsx:82` | Web 平台适配直接上传 |
 | 随手记正文只在组件内存，切页就丢 | `StudioShell.tsx:145` | 草稿落盘（Mac 走原生，Web 走本页存储并在保存后清除） |
-| 浏览器检查的选择器和新界面不一致，CI 失败 | `tools/frontend/prepare-browser.mjs` | F0 已修，待 CI |
+| 浏览器检查的选择器和新界面不一致，CI 失败 | `tools/frontend/prepare-browser.mjs` | F0 已修，CI 通过 |
 
 ## 2. 目标目录
 
@@ -76,7 +76,7 @@ apps/mac/Sources/WorkbenchDesktop/Shell/   Mac 界面壳（见第 6 节）
 - [x] 原生桥客户端加类型和错误码（B0 合同落地前，先给现有操作写类型；落地后改为引用生成物）。
 - [x] 扩充 `tools/frontend/check-boundaries.mjs`：应用之间不互相引用；门户规则不变；功能模块之间只经过 `shared` 和注册表；`packages/ui` 不引用 `workbench`。
 - [x] 修 `tools/frontend/prepare-browser.mjs` 和 `tests/browser` 的选择器漂移，让 CI 的浏览器检查恢复。（四处：主导航标在 `<aside>` 上；管理区要先验证密码；新建项目移到 `#/management/projects`；"发布进度给客户"没有入口。顺带修了旧项目页的两个真缺陷：这组入口接回为"里程碑与客户进度"分区；同一项目里换网址（深链接、前进后退）时页面停在旧分区，改为跟着网址换）
-- [ ] **验收**：CI 的 `web` 和 `backend` 里的浏览器检查通过；开关打开能看到空壳，关上一切照旧；在 macOS 15 的应用里打开新壳，菜单贴着按钮弹出、输入框能长高。（已验：`npm run check:shell` 在 Chrome 里走通开关、菜单位置、输入框长高、明暗、390px、切回旧界面，强制 Safari 18 回退同样通过；CI 的 `web` 任务已加这一步。未验：CI 的 `backend` 浏览器检查要推送后才跑；macOS 15 真机截图）
+- [ ] **验收**：CI 的 `web` 和 `backend` 里的浏览器检查通过；开关打开能看到空壳，关上一切照旧；在 macOS 15 的应用里打开新壳，菜单贴着按钮弹出、输入框能长高。（已验：CI 运行 47264880947 的 `web`、`backend` 通过，浏览器检查全部通过；`npm run check:shell` 在 Chrome 里走通开关、菜单位置、输入框长高、明暗、390px、切回旧界面，强制 Safari 18 回退同样通过，CI 的 `web` 任务也跑这一步。未验：macOS 15 真机截图。`mac-core` 仍因 Swift 依赖失败，归 B0）
 
 ### F1 壳：标题栏、侧栏、检查器、⌘K、投递
 
@@ -194,7 +194,7 @@ apps/mac/Sources/WorkbenchDesktop/Shell/   Mac 界面壳（见第 6 节）
 
 | 阶段 | 状态 | 分支 / PR | 备注 |
 |---|---|---|---|
-| F0 | 已完成，待 CI 和 macOS 15 验收 | `claude/frontend-f0-foundation` | 新界面空壳在开关后面（默认关）；`npm run check:shell` 通过 |
+| F0 | 已完成，待 macOS 15 真机验收 | `claude/frontend-f0-foundation` | 新界面空壳在开关后面（默认关）；CI 的 `web`、`backend` 通过 |
 | F1 | 未开始 | | |
 | F2 | 未开始 | | 依赖 B2、B3 |
 | F3 | 未开始 | | 依赖 B1 |
