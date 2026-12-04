@@ -1,4 +1,4 @@
-import { test, expect, type Page, type Response } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { readFile, writeFile } from "node:fs/promises";
 
 const enabled = !!process.env.FDE_E2E_LOCAL;
@@ -256,6 +256,12 @@ test.describe("真实客户协作闭环", () => {
           page.getByRole("button", { name: "发送消息", exact: true }).click(),
       );
       await portal.goto(`${publicBase}/conversations/${conversation.id}`);
+      // Creating the discussion changed its participants and the project's
+      // authorization revision. goto above only changes the hash, retaining an
+      // SSE stream with the earlier policy snapshot. Open a fresh document so
+      // this straight-through workflow starts with the current authorization.
+      // message-preflight/message-recovery separately verify interrupted sends.
+      await portal.reload();
       await expect(
         portal.getByText("已完成本轮固定交付，欢迎继续补充反馈。"),
       ).toBeVisible();

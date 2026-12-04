@@ -227,10 +227,13 @@ private func requestBody(_ request: URLRequest) throws -> [String: JSONValue] {
         let oversized = try fixture.record(state: .stopped)
         let oversizedMessages = [syncMessage("oversized", String(repeating: "x", count: 1_000_001))]
         try fixture.save(oversizedMessages, id: oversized.id)
+        // Compare the retained wire bytes, not a second encoding whose object-key
+        // order is unspecified. Rejection must leave the original file untouched.
+        let originalBytes = try #require(try fixture.catalog.messageData(oversized.id))
         do { try await fixture.sync().synchronize(); Issue.record("Expected explicit message-size rejection") }
         catch WorkbenchError.invalid { }
         #expect(fixture.probe.requests.count == requests.count)
-        #expect(try fixture.catalog.messageData(oversized.id) == JSONEncoder().encode(ConversationSyncDocument(messages: oversizedMessages)))
+        #expect(try fixture.catalog.messageData(oversized.id) == originalBytes)
     }
 
     @Test func runningToolAndFollowingMessagesWaitInOrderUntilStable() async throws {
