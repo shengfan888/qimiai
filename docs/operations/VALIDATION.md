@@ -133,7 +133,7 @@ DSH 本机 `0.1.5-rc.2` 的 headless startup parser 已只读验证：原结构�
 | `FDE_E2E_LOCAL=1 npx playwright test tests/browser/session-boundaries.spec.ts`（最终修复后） | **1 passed，7.1 秒**。真实多标签 CSRF 轮换沿原键恢复、权限变化保留草稿、失效会话清除旧页面 |
 | `playwright test tests/browser/account-boundary.spec.ts`，环境指定 UI 隔离库 | **1 passed，3.6 秒**。A 使用真实 OIDC fixture；B 是该隔离库显式建立的合成身份。换 cookie 后旧写被拒，CSRF 恢复遇身份条件失败清屏，B 偏好 revision 仍为 0；不是两个生产 IdP 账号验收 |
 | `playwright test tests/browser/message-recovery.spec.ts --workers=1 --output=.local/message-recovery-results` | **1 passed，3.9 秒**。扣留真实成功回执→实际成员更新与 SSE 权限变化→固定原载荷和消息标识恢复→分页只出现一条消息。没有伪造成功 API 响应 |
-| 最终 Mac 定向检查与开发包 | 两项新的只读报告门控/遥测检查 **2/2、exit 0**；生成 SDK 与打包通过，实际包 WebKit/PTY **10/10**，Agent 在 HTTP 503 遥测故障下继续后台工作且仅尝试一次。准确命令、二进制 hash 和日志见 [MAC_SUPPORT.md](MAC_SUPPORT.md) |
+| 最终 Mac 定向检查与开发包 | 两项新的只读报告门控/遥测检查 **2/2、exit 0**；生成 SDK 与打包通过，实际包 WebKit/PTY **10/10**，Agent 在 HTTP 503 遥测故障下继续后台工作且仅尝试一次。准确命令、二进制 hash 和日志见 [MAC_SUPPORT.md](../engineering/MAC_SUPPORT.md) |
 | `.local/verify-native.mjs` 的真实 Agent 段 | 最终包 `fde-agent --run` 使用临时目录、零配对、临时设备凭据环境，真实 API 收到 revision 1；队列/冲突为 0，磁盘实测，无录制轨道；管理汇总为 current/online。Agent SIGTERM **exit 0**，临时设备已撤销。整个辅助脚本后续因 UI exact 选择器不匹配 summary 而 exit 1，未把脚本整体标为通过或重跑 Agent |
 | `node .local/verify-read-models.mjs` | **exit 0**。管理页面展示前述实际遥测与撤销后状态；内部/门户真实读取迁移后的固定验收意见。截图和脱敏观测在 `.local/native-final/`，无设备 token |
 
@@ -182,6 +182,6 @@ Starlette/httpx 弃用提示不影响通过，未为消除提示引入额外依�
 
 上一轮候选执行过隔离备份恢复：全新 `fde_restore_verified` DB/bucket，核对 1 项目、1 固定交付、身份/成员数量、清单与原件 hash/大小，恢复代次递增、旧作业取消、recovery mode 开启。本轮没有重复整套恢复；不把上一轮记录说成当前 79 表候选已重新完成恢复演练。
 
-没有执行生产部署、生产 IdP/MFA、获准模型效果、真实 SMTP、v42 团队与双机、Developer ID 签名/公证、TCC 与长录制、真实断电、官方来源租户或两周试点。东京服务器只读检查，无远端改动。具体外部条件见 [EXTERNAL_REQUIREMENTS.md](EXTERNAL_REQUIREMENTS.md)，Mac 详细证据见 [MAC_SUPPORT.md](MAC_SUPPORT.md)。
+没有执行生产部署、生产 IdP/MFA、获准模型效果、真实 SMTP、v42 团队与双机、Developer ID 签名/公证、TCC 与长录制、真实断电、官方来源租户或两周试点。东京服务器只读检查，无远端改动。具体外部条件见 [EXTERNAL_REQUIREMENTS.md](EXTERNAL_REQUIREMENTS.md)，Mac 详细证据见 [MAC_SUPPORT.md](../engineering/MAC_SUPPORT.md)。
 
 规格 A01–A35 不与这里的自动场景一一等价；本地通过不代表 V1 全部验收或批准双向同步/连续采集上线。

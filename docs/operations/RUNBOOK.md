@@ -4,7 +4,7 @@
 
 2026-11-29 已部署独立体验环境：[内部工作台](https://fde.43.165.184.16.sslip.io/)、[客户门户](https://portal.43.165.184.16.sslip.io/)。本地私有 `.local/tokyo-preview-access.txt` 保存两类账号；客户用无痕窗口可避免与内部身份复用 SSO。演示项目已包含已发布进度和一份待验收的固定交付。
 
-运行配置、启动顺序、私有文件权限和 guarded 回退步骤见 [体验部署说明](../infra/preview/README.md)，实际证据见 [VALIDATION.md](VALIDATION.md)。这次部署保留原服务器服务与卷，未接入付费模型、邮件、Vibe42 或 Mac 实机采集；以下生产要求仍然有效。
+运行配置、启动顺序、私有文件权限和 guarded 回退步骤见 [体验部署说明](../../infra/preview/README.md)，实际证据见 [VALIDATION.md](VALIDATION.md)。这次部署保留原服务器服务与卷，未接入付费模型、邮件、Vibe42 或 Mac 实机采集；以下生产要求仍然有效。
 
 ## Web 与 Mac 入口
 
@@ -14,7 +14,7 @@
 
 默认前端 API origin 等于页面 origin。生产应把 `FDE_INTERNAL_ORIGIN` 与 `FDE_API_ORIGIN` 设为内部 HTTPS 入口，把 `FDE_PORTAL_ORIGIN` 与 `FDE_PORTAL_API_ORIGIN` 设为门户 HTTPS 入口，并在 IdP 配置对应回调。Mac 包的 Web origin 使用内部入口，隔离登录交接依赖同源 `/v1/auth/handoffs/exchange`。禁止把 bearer/proof 加入页面地址。
 
-Mac 构建、签名参数、当前开发包及系统权限边界见 [MAC_SUPPORT.md](MAC_SUPPORT.md)。开发包可用本地终端；实际设备凭据导入、登录项、XPC 与采集必须由获准的签名宿主完成。
+Mac 构建、签名参数、当前开发包及系统权限边界见 [MAC_SUPPORT.md](../engineering/MAC_SUPPORT.md)。开发包可用本地终端；实际设备凭据导入、登录项、XPC 与采集必须由获准的签名宿主完成。
 
 ## 浏览器身份与未知结果
 

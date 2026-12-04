@@ -1,8 +1,10 @@
 # FDE Workbench
 
-依据根目录 **Development_Spec_Final** 实现的内部工作台、独立客户门户、Mac 主应用及后端。前端直接使用真实 API；Mac 将业务 WebView 与本地 xterm/PTY 终端隔离。当前可以本地运行业务流程，尚未部署生产或通过真实账号、签名设备和客户试点验收。
+依据 `docs/product/source/` 里的 **Development_Spec_Final** 实现的内部工作台、独立客户门户、Mac 主应用及后端。前端直接使用真实 API；Mac 将业务 WebView 与本地 xterm/PTY 终端隔离。当前可以本地运行业务流程，尚未部署生产或通过真实账号、签名设备和客户试点验收。
 
-当前范围见 [实施状态](docs/IMPLEMENTATION.md)，实际命令及限制见 [验证记录](docs/VALIDATION.md)。
+**从这里开始读：** 文档索引、分工和进度见 [docs/README.md](docs/README.md)；界面规范见 [DESIGN.md](DESIGN.md)；后端（GPT）先读 [AGENTS.md](AGENTS.md)，前端（Claude）先读 [CLAUDE.md](CLAUDE.md)。
+
+当前范围见 [实施状态](docs/history/IMPLEMENTATION.md)，实际命令及限制见 [验证记录](docs/operations/VALIDATION.md)。
 
 ## 已有功能
 
@@ -14,7 +16,7 @@
 | 客户门户 | 已发布的进度/需求/交付、自己的提交及材料回执、获准讨论、确认与验收、受限导出；不加载内部工作台模块 |
 | Mac | SwiftUI 主窗口与菜单栏、独立本地终端、受限执行意图与原生确认、设备登录交接、目录配对/冲突保全、录制来源与权限界面、后台 Agent 和遥测 |
 
-模型、邮件、第三方执行和采集不会因打开页面而自动启用。Vibe42 只在提供已核验的版本/哈希/能力与身份配置后启用，没有默认可信版本。真实采集、后台登录项和凭据共享需要签名宿主与用户系统授权，见 [Mac 支持边界](docs/MAC_SUPPORT.md)。
+模型、邮件、第三方执行和采集不会因打开页面而自动启用。Vibe42 只在提供已核验的版本/哈希/能力与身份配置后启用，没有默认可信版本。真实采集、后台登录项和凭据共享需要签名宿主与用户系统授权，见 [Mac 支持边界](docs/engineering/MAC_SUPPORT.md)。
 
 ## 本地启动
 
@@ -64,7 +66,7 @@ zsh apps/mac/Scripts/package-app.sh development /绝对路径/新的输出目录
 make web-build
 ```
 
-Mac 脚本生成 `.app`，不安装、不注册登录项、不请求系统权限。当前开发包位置和限制见 [MAC_SUPPORT.md](docs/MAC_SUPPORT.md)。Web 构建分别输出 `dist/web`、`dist/portal`；正式部署需要两个独立 HTTPS 入口，并将各自同源 `/v1` 反代 API。配置边界见 [运行手册](docs/RUNBOOK.md)。
+Mac 脚本生成 `.app`，不安装、不注册登录项、不请求系统权限。当前开发包位置和限制见 [MAC_SUPPORT.md](docs/engineering/MAC_SUPPORT.md)。Web 构建分别输出 `dist/web`、`dist/portal`；正式部署需要两个独立 HTTPS 入口，并将各自同源 `/v1` 反代 API。配置边界见 [运行手册](docs/operations/RUNBOOK.md)。
 
 ## 工程边界与验证
 
@@ -86,4 +88,4 @@ zsh apps/mac/Scripts/test.sh
 
 `make check-ui` 在已有数据库/S3/开发 Keycloak 上创建新的 `fde_test_ui_*` 数据库，启动自己管理的 API/Web 进程，执行真实登录、业务闭环、文件恢复和会话隔离检查。要求 8000、8001、5173、5174 空闲；不会杀掉已有服务或重置共享数据库。默认用本机 Chrome，CI 使用 `FDE_E2E_BROWSER_CHANNEL=chromium`。会话 fixture 只存 `.local` 且权限 0600，不应提交或分享。
 
-测试按改动影响运行，实际通过项目及未执行项以验证记录为准，不要求每次重复全部命令。当前没有提交、推送或部署。真实模型效果、Vibe42 输出合同与账号、Apple 签名/双机长录制、生产身份与客户试点列在 [外部条件清单](docs/EXTERNAL_REQUIREMENTS.md)。
+测试按改动影响运行，实际通过项目及未执行项以验证记录为准，不要求每次重复全部命令。当前没有提交、推送或部署。真实模型效果、Vibe42 输出合同与账号、Apple 签名/双机长录制、生产身份与客户试点列在 [外部条件清单](docs/operations/EXTERNAL_REQUIREMENTS.md)。

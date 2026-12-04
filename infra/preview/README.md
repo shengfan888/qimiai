@@ -32,4 +32,4 @@
 
 2026-11-30 后端当前候选为 `20261130-backend-ace8758a88eb`，数据库 013；Web、portal 及已有 Mac 下载保持此前版本。C 类增量的回滚边界是首次写入/晋升增量会话：在此之前可核对后恢复旧镜像并保留前向 schema；发生后不得让 010 旧 API 接收写请求，否则会话的两种表示可能分叉，须前向修复或另做明确数据协调。禁止 downgrade 或删卷；不要套用首次部署的撤回整个环境流程。管理员管理区仍需重新输入密码，普通项目权限独立于解锁状态。
 
-当前精确候选、镜像、备份和运行核对证据在 `.local/deploy-architecture-20261130-final/`；前版回执在 `.local/deploy-local-first-20261130/`，首次部署历史在 `.local/deploy-tokyo/`。最终状态见 [实施检查点](../../docs/IMPLEMENTATION.md)，具体恢复边界见 [RUNBOOK](../../docs/RUNBOOK.md)。
+当前精确候选、镜像、备份和运行核对证据在 `.local/deploy-architecture-20261130-final/`；前版回执在 `.local/deploy-local-first-20261130/`，首次部署历史在 `.local/deploy-tokyo/`。最终状态见 [实施检查点](../../docs/history/IMPLEMENTATION.md)，具体恢复边界见 [RUNBOOK](../../docs/operations/RUNBOOK.md)。

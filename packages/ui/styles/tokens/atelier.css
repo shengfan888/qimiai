@@ -1,0 +1,116 @@
+/* 工坊 Atelier —— 克制的骨架，温暖的纸面。qimiai 唯一的界面方向（Mac 内嵌页、内部 Web、客户门户共用）。
+ * 适用：一个窗口里既要"办事"又要"读写"的工作台：随手记、录音录屏、Agent 会话、资料、项目交付。
+ *       默认跟随系统明暗、紧凑密度。
+ * 来源：骨架取 Linear（2026 改版：暖灰、侧栏让位于内容、少边框、少图标），内容面取 Craft（纸感卡片、柔影、宽行距、层级线）。
+ *       两者用的是同一份变量，所以不是两套风格拼在一起，而是同一种材料的两种用法。
+ * 签名：
+ *   ① 暖灰中性色（色相 80，彩度不超过 .006）；侧栏比内容面暗半档，内容永远是最亮的一层。
+ *   ② 骨架用线、内容用影：工具栏、列表、菜单、输入框只有发丝线；卡片、文稿、浮层只有柔影；同一个面不同时有边框和影子。
+ *   ③ 主按钮是墨色（暗色下反白）；靛蓝强调色只点在选中、焦点、链接和"运行中"。
+ *   ④ 内容像纸：文稿正文 16px、行高 1.75、最宽 720px；对话和卡片 14px。
+ *   ⑤ 唯一的活泼：采集胶囊。录音时胶囊伸展成实时电平和呼吸红点（见 app.css）；其余动效只跟状态走，带一点弹簧。
+ * 改品牌色只改 --brand-h（色相 0–360）。 */
+[data-dir="atelier"] {
+  --brand-h: 274;
+
+  /* 1 底与面：亮色下内容面最亮、侧栏（壳）暗半档；暗色下"越高越亮" */
+  --bg:        light-dark(oklch(0.966 0.004 80), oklch(0.165 0.004 75));
+  --bg-sunken: light-dark(oklch(0.952 0.004 80), oklch(0.142 0.004 75));
+  --surface:   light-dark(oklch(0.995 0.002 85), oklch(0.198 0.005 75));
+  --surface-2: light-dark(oklch(0.981 0.003 80), oklch(0.222 0.005 75));
+  --overlay:   light-dark(oklch(1 0 0),           oklch(0.235 0.006 75));
+
+  /* 2 字与线：墨色带一点暖；--text-3 在侧栏和选中行上都保持 4.5:1 以上 */
+  --text:   light-dark(oklch(0.24 0.008 70), oklch(0.945 0.003 80));
+  --text-2: light-dark(oklch(0.43 0.01 70),  oklch(0.74 0.006 80));
+  --text-3: light-dark(oklch(0.5 0.01 70),   oklch(0.63 0.007 80));
+  --line:   light-dark(oklch(0.25 0.012 70 / .075), oklch(1 0 0 / .07));
+  --line-2: light-dark(oklch(0.25 0.012 70 / .13),  oklch(1 0 0 / .12));
+  --fill:   light-dark(oklch(0.25 0.012 70 / .035), oklch(1 0 0 / .035));
+  --fill-2: light-dark(oklch(0.25 0.012 70 / .06),  oklch(1 0 0 / .065));
+  --fill-3: light-dark(oklch(0.25 0.012 70 / .1),   oklch(1 0 0 / .11));
+
+  /* 3 强调与语义：强调色不做按钮底色，只用于选中、焦点、链接、运行中 */
+  --brand:      light-dark(oklch(0.53 0.17 var(--brand-h)), oklch(0.72 0.13 var(--brand-h)));
+  --brand-fg:   light-dark(oklch(0.99 0 0),                 oklch(0.18 0.03 var(--brand-h)));
+  --brand-text: light-dark(oklch(0.48 0.16 var(--brand-h)), oklch(0.8 0.1 var(--brand-h)));
+  --ok: oklch(0.66 0.14 155); --warn: oklch(0.78 0.14 75); --danger: oklch(0.57 0.19 25); --info: oklch(0.64 0.12 240);
+  --focus: var(--brand);
+  --on: var(--brand); --on-fg: var(--brand-fg);
+  --inverse:    light-dark(oklch(0.26 0.008 70),  oklch(0.94 0.004 80));
+  --inverse-fg: light-dark(oklch(0.985 0.002 85), oklch(0.2 0.006 70));
+
+  /* 4 图表：也用作项目、角色的识别色（小圆点、字母头像的色相），不做大面积底色 */
+  --chart-1: var(--brand);
+  --chart-2: oklch(0.7 0.1 190);
+  --chart-3: oklch(0.76 0.13 75);
+  --chart-4: oklch(0.66 0.15 15);
+  --chart-5: oklch(0.7 0.12 150);
+  --chart-6: oklch(0.7 0.1 235);
+
+  /* 5 形：控件 6、卡片 10、弹窗 14；胶囊只给标签和采集胶囊 */
+  --r-xs: 4px; --r-s: 5px; --r-m: 8px; --r-l: 10px; --r-xl: 14px; --r-ctl: 6px;
+
+  /* 6 字：系统字体，一个家族；Mac 上和原生界面同一种字 */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", var(--cjk-sans);
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", var(--cjk-sans);
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, var(--cjk-sans);
+  --display-weight: 600; --display-tracking: -0.02em;
+  --heading-weight: 600; --heading-tracking: -0.01em;
+  --icon-stroke: 1.6;
+
+  /* 7 层级：面只有柔影和一圈看不太出的环；暗色下再加一线受光边 */
+  --hairline: light-dark(oklch(0.25 0.012 70 / .09), oklch(1 0 0 / .08));
+  --edge: light-dark(oklch(1 0 0 / 0), oklch(1 0 0 / .05));
+  --sh-1: light-dark(oklch(0.3 0.02 60 / .05), oklch(0 0 0 / .28));
+  --sh-2: light-dark(oklch(0.3 0.02 60 / .08), oklch(0 0 0 / .45));
+  --sh-3: light-dark(oklch(0.3 0.02 60 / .13), oklch(0 0 0 / .6));
+  --shadow-1: 0 0 0 .5px var(--hairline), inset 0 1px 0 var(--edge), 0 1px 2px var(--sh-1), 0 3px 10px -3px var(--sh-1);
+  --shadow-2: 0 0 0 .5px var(--hairline), inset 0 1px 0 var(--edge), 0 4px 12px -2px var(--sh-2), 0 14px 36px -10px var(--sh-2);
+  --shadow-3: 0 0 0 .5px var(--hairline), inset 0 1px 0 var(--edge), 0 10px 28px -6px var(--sh-2), 0 30px 80px -20px var(--sh-3);
+
+  /* 8 控件材质：平，一圈发丝线，下沿一像素的分量 */
+  --ctl-bg:       light-dark(oklch(0.998 0.001 85), oklch(0.235 0.006 75));
+  --ctl-bg-hover: light-dark(oklch(0.975 0.003 80), oklch(0.265 0.007 75));
+  --ctl-shadow: 0 0 0 1px light-dark(oklch(0.25 0.012 70 / .13), oklch(1 0 0 / .085)), 0 1px 1px light-dark(oklch(0.25 0.012 70 / .04), oklch(0 0 0 / .25));
+  --ctl-shadow-active: 0 0 0 1px light-dark(oklch(0.25 0.012 70 / .17), oklch(1 0 0 / .085)), inset 0 1px 1px light-dark(oklch(0.25 0.012 70 / .08), oklch(0 0 0 / .3));
+  --primary-bg: light-dark(oklch(0.26 0.008 70),  oklch(0.94 0.004 80));   /* 墨色主按钮；暗色下反白 */
+  --primary-fg: light-dark(oklch(0.985 0.002 85), oklch(0.2 0.006 70));
+  --solid-hover-l: .06;
+  --solid-sheen: none;
+  --input-bg: light-dark(oklch(0.998 0.001 85), oklch(0.168 0.004 75));
+  --input-shadow:       0 0 0 1px light-dark(oklch(0.25 0.012 70 / .13), oklch(1 0 0 / .1));
+  --input-shadow-hover: 0 0 0 1px light-dark(oklch(0.25 0.012 70 / .22), oklch(1 0 0 / .18));
+  --input-shadow-focus: 0 0 0 1px var(--brand), 0 0 0 3px color-mix(in oklch, var(--brand) 22%, transparent);
+  --press: scale(.98);
+
+  /* 9 壳与环境：壳是暗半档的暖灰，内容面浮在上面；没有环境光 */
+  --shell-bg: var(--bg); --sheet-inset: 8px; --sheet-radius: 12px;
+  --chrome-bg: color-mix(in oklch, var(--surface) 90%, transparent); --chrome-filter: blur(10px);
+  --scrim: light-dark(oklch(0.25 0.01 70 / .2), oklch(0 0 0 / .5)); --scrim-filter: none;
+  --ambient: none;
+
+  /* 组件级微调 */
+  --nav-on-bg: var(--fill-2); --nav-on-shadow: none;
+  --seg-on-bg: light-dark(oklch(0.998 0.001 85), oklch(0.28 0.007 75));
+  --seg-on-shadow: 0 0 0 .5px var(--hairline), 0 1px 2px var(--sh-2);
+  --table-head-bg: transparent;
+  --r-composer: 14px; --r-bulk: 10px; --r-nav: 10px;
+  --topbar-h: 44px;
+
+  /* 10 动效性格 —— 纸片落定：上浮 4px、从 .985 放大，带一点弹簧；不模糊、不裁切 */
+  --m-shift: 4px; --m-scale: .985; --m-filter: none; --m-clip: inset(-40px); --m-fade: 0;
+  --m-curve: var(--spring); --m-time: .8; --m-gap: 30ms; --m-pause: 0ms;
+}
+
+/* 没写 data-theme 时跟随系统；没写 data-density 时本色是紧凑 */
+[data-dir="atelier"]:not([data-density]) {
+  --ctl-h-s: 24px; --ctl-h: 28px; --ctl-h-l: 34px; --ctl-px: 10px; --row-h: 36px; --fs-base: var(--fs-sm);
+}
+
+/* 签名 ③：墨色实心按钮只有一线受光边；悬停时向背景色靠拢（墨的变浅、白的变暗） */
+[data-dir="atelier"] :is(.btn-primary, .btn-danger) {
+  --_shadow: inset 0 1px 0 oklch(1 0 0 / .1), 0 1px 2px oklch(0.25 0.012 70 / .18);
+  --_shadow-active: inset 0 1px 2px oklch(0 0 0 / .22);
+}
+[data-dir="atelier"] .btn-primary { --_bg-hover: color-mix(in oklch, var(--_tone) 90%, var(--bg)); }

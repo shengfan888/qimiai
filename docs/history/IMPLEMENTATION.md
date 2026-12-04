@@ -1,6 +1,6 @@
 # 实施检查点
 
-依据：`FDE_Workbench_Development_Spec_Final_2026-11-28.docx` 及用户后续明确调整；后续调整优先。更新：2026-11-30。Owner：当前 Codex 工作区。
+依据：`docs/product/source/FDE_Workbench_Development_Spec_Final_2026-11-28.docx` 及用户后续明确调整；后续调整优先。更新：2026-11-30。Owner：当前 Codex 工作区。
 
 ## 当前执行检查点（2026-11-30，按反重力架构会话推进后端）
 
@@ -39,7 +39,7 @@ Owner：root。用户反馈大量功能未实现；本轮按既有要求核查�
 
 证据边界：本轮为当前源码可达性核查，不能替代真实应用操作；0.5.1 的模型目录和选择载荷证据仍按下节限定有效。依据包括 `DesktopConfiguration.swift:33`、`DesktopModel.swift`、`DesktopViews.swift`、`CaptureController.swift:112`、`LocalMaterials.swift`、`LocalMaterialSync.swift`、`LocalConversations.swift`、`AgentWorkspace.tsx`、`AgentWindow.swift` 和 `PreviewBrowser.swift`。没有重新运行未受修改影响的旧套件，也没有采集用户媒体、写入真实凭据或调用模型。
 
-接续顺序：先完成前台采集和普通原生账号连接，再接通匿名本机资料的显式归属/上传及录制回看；随后补会话恢复、多窗状态、DSH 协议与工作区交互。每一项按“用户能完成该操作”验收，不再用构建通过或按钮存在代替。真正需要用户条件的项目见 [EXTERNAL_REQUIREMENTS.md](EXTERNAL_REQUIREMENTS.md)；这些条件不阻塞上述本地开发。保留此前发布回执，但其范围声明以本节纠正为准。
+接续顺序：先完成前台采集和普通原生账号连接，再接通匿名本机资料的显式归属/上传及录制回看；随后补会话恢复、多窗状态、DSH 协议与工作区交互。每一项按“用户能完成该操作”验收，不再用构建通过或按钮存在代替。真正需要用户条件的项目见 [EXTERNAL_REQUIREMENTS.md](../operations/EXTERNAL_REQUIREMENTS.md)；这些条件不阻塞上述本地开发。保留此前发布回执，但其范围声明以本节纠正为准。
 
 ## 0.5.1 模型选择修复（2026-11-30，已交付范围）
 
@@ -64,7 +64,7 @@ Owner：root。用户反馈模型/强度不能选择；沿用本机优先、轻�
 - 发布初次启动探针遇到连接重置，脚本已回退旧应用并保留前向迁移。核对状态后仅重新切换应用，没有重复迁移。迁移命令曾因相对挂载路径变化重建数据库容器，数据卷保留；后续运行手册改用 `run --no-deps --rm migrate`。数据库备份已验证归档目录可读，未声称完成恢复演练。
 - 当时的包限制：签名身份实际查询为 0，开发包主动禁止设备凭据连接及后台采集。后来核查确认，前台采集与主应用普通账号连接被一并阻断是开发缺口，不能全部归因于缺少 Developer ID；真正的签名后台与系统授权验收仍未完成。Antigravity/Pi 未安装，五家真实账号调用未验收。未调用付费模型、采集用户音视频、安装系统服务或改写凭据。
 
-发布、运行及浏览器回执集中于 `.local/deploy-local-first-20261130/`；精确范围及失败记录见 [VALIDATION.md](VALIDATION.md)，外部条件见 [EXTERNAL_REQUIREMENTS.md](EXTERNAL_REQUIREMENTS.md)。东京体验发布完成不等于产品流程完成；原“只待外部条件”的结论已由顶部使用流程核查纠正。以下 2026-11-29 内容保留为历史，不代表当前候选。
+发布、运行及浏览器回执集中于 `.local/deploy-local-first-20261130/`；精确范围及失败记录见 [VALIDATION.md](../operations/VALIDATION.md)，外部条件见 [EXTERNAL_REQUIREMENTS.md](../operations/EXTERNAL_REQUIREMENTS.md)。东京体验发布完成不等于产品流程完成；原“只待外部条件”的结论已由顶部使用流程核查纠正。以下 2026-11-29 内容保留为历史，不代表当前候选。
 
 ## 有效范围与授权
 
@@ -91,11 +91,11 @@ Owner：root。用户反馈模型/强度不能选择；沿用本机优先、轻�
 
 ## 2026-11-29 证据与剩余边界（历史）
 
-已执行真实 OIDC 浏览器登录与完整业务闭环；分片恢复、批量失败重试、文本安全显示、图片释放、PDF 第二页渲染、音频 Range/定位/释放均有实际检查。后端 46 项组合是在 DTO 收口时执行；后续验收/遥测只执行 5 项相关业务场景及受影响的单项。Mac 的真实 WebKit/PTY、协议生成、schema 升级及遥测检查按变更范围执行。精确命令、最后结果与失败记录统一放在 [VALIDATION.md](VALIDATION.md) 与 [MAC_SUPPORT.md](MAC_SUPPORT.md)，不以测试数量替代定稿 A01–A35。
+已执行真实 OIDC 浏览器登录与完整业务闭环；分片恢复、批量失败重试、文本安全显示、图片释放、PDF 第二页渲染、音频 Range/定位/释放均有实际检查。后端 46 项组合是在 DTO 收口时执行；后续验收/遥测只执行 5 项相关业务场景及受影响的单项。Mac 的真实 WebKit/PTY、协议生成、schema 升级及遥测检查按变更范围执行。精确命令、最后结果与失败记录统一放在 [VALIDATION.md](../operations/VALIDATION.md) 与 [MAC_SUPPORT.md](../engineering/MAC_SUPPORT.md)，不以测试数量替代定稿 A01–A35。
 
 本机运行的 Web/API 是隔离 `fde_test_ui20261129` 合成数据库。两端分别在 `localhost:5173`、`localhost:5174`。构建输出为 `dist/web`、`dist/portal`；Mac 开发包见 Mac 支持文档。未执行远端 CI 或正式生产验收，东京为独立体验部署；统一 UI 检查脚本的组成步骤已分别执行，不把新编排脚本描述为已跑完整新环境。
 
-尚未取得的生产/实机验收：生产 OIDC/MFA、获准模型质量与中文检索样本、真实 SMTP、已验证 Vibe42 版本与角色/输出合同、Apple 签名/公证/登录项/TCC、两台 Mac 的长录制/睡眠/断电、完整新版本恢复演练、真实项目迁移与两周试点。详见 [EXTERNAL_REQUIREMENTS.md](EXTERNAL_REQUIREMENTS.md)。
+尚未取得的生产/实机验收：生产 OIDC/MFA、获准模型质量与中文检索样本、真实 SMTP、已验证 Vibe42 版本与角色/输出合同、Apple 签名/公证/登录项/TCC、两台 Mac 的长录制/睡眠/断电、完整新版本恢复演练、真实项目迁移与两周试点。详见 [EXTERNAL_REQUIREMENTS.md](../operations/EXTERNAL_REQUIREMENTS.md)。
 
 明确的条件化实现边界：Vibe42 报告目前原样只读展示，结构化跨系统成员差异与用量账期解析需拿到目标版本输出合同后继续实现；P12 官方来源在未指定获准渠道前不伪造适配器。磁盘页面显示实测可用字节，不编造客户特定压力阈值；存储页统计已记录的逻辑字节，不代表对象存储实际物理占用。来源延迟没有获准来源事件时保持未观测。
 
@@ -109,9 +109,9 @@ Owner：root。用户反馈模型/强度不能选择；沿用本机优先、轻�
 
 迁移达到 `008_device_sync_conflicts`。真实公网 OIDC 双账号登录、Secure/HttpOnly 会话、项目/邀请/进度、S3 分片校验提交、无网络容器解析、冻结发布和客户原件预览均已完成。预置“FDE 产品体验 · 协作示例”和一份待验收交付。最终十个服务均运行、零重启且未 OOM；后台校验、解析、临时上传清理和维护作业成功，解析临时容器与 spool 均为空。仅运行部署关联联调，未重复本地全套历史测试。
 
-应用镜像 ID `sha256:d4c42818e59a5c9021ab97353528f83e597a15dfae7ade922ac169206c8f224f`，broker ID `sha256:e1527298e090679539a8e4c1adb75ff59d39a53798bb676e54687c7b679a4b7e`。配置、适配器和归档摘要，以及有界审查和运行证据在 `.local/deploy-tokyo/release.json`、`runtime-receipt.json`；具体检查及失败记录见 [VALIDATION.md](VALIDATION.md)。
+应用镜像 ID `sha256:d4c42818e59a5c9021ab97353528f83e597a15dfae7ade922ac169206c8f224f`，broker ID `sha256:e1527298e090679539a8e4c1adb75ff59d39a53798bb676e54687c7b679a4b7e`。配置、适配器和归档摘要，以及有界审查和运行证据在 `.local/deploy-tokyo/release.json`、`runtime-receipt.json`；具体检查及失败记录见 [VALIDATION.md](../operations/VALIDATION.md)。
 
-初始部署按 C 类有序启用身份与队列，回退为 guarded：撤回新增入口并停本项目进程，保留数据卷，不做 downgrade。部署运行说明见 [infra/preview/README.md](../infra/preview/README.md)。当前只是独立体验环境，不替代生产 MFA、模型/邮件、实机和恢复验收。
+初始部署按 C 类有序启用身份与队列，回退为 guarded：撤回新增入口并停本项目进程，保留数据卷，不做 downgrade。部署运行说明见 [infra/preview/README.md](../../infra/preview/README.md)。当前只是独立体验环境，不替代生产 MFA、模型/邮件、实机和恢复验收。
 
 ## 首次本地阶段结论（历史记录）
 
@@ -126,10 +126,10 @@ Owner：当前 Codex。用户已授权本地实施、必要并行任务和东京
 - 全局录音、录屏、导入、写资料入口已落地。录制由页面外层持有，结束后先保留浏览器本地副本，再上传个人暂存；资料可继续编辑并快速归项目，项目归属不改变私有权限。原生采集停止也能汇入 Inbox。
 - Agent 页统一五种框架：Claude、Codex、Antigravity、DSH、Pi Agent。输入区下方选择框架、角色、工作区及该工具支持的模型/强度/权限；默认完全访问适用于有对应权限模式的工具。角色是可编辑提示词，可保存个人预设。
 - Mac 持有结构化 CLI 进程、按账号/设备隔离的持久历史与多个会话窗口。关闭视图不停止任务，退出应用停止执行，重开显示历史和中断状态，不自动重放。拖拽附件、消息节点定位、工作区文本预览和独立浏览器预览已接线；语音仅在环境支持时提供听写。
-- 对接公开 JSON 协议，不复制五套供应商前端，不解析私有历史文件，不新增框架依赖。网页可使用采集和查看云端执行历史；实际本机 CLI、目录和浏览器预览由 Mac 宿主承接。接口与开源参照见 [AGENT_WORKSPACE.md](AGENT_WORKSPACE.md)。
+- 对接公开 JSON 协议，不复制五套供应商前端，不解析私有历史文件，不新增框架依赖。网页可使用采集和查看云端执行历史；实际本机 CLI、目录和浏览器预览由 Mac 宿主承接。接口与开源参照见 [AGENT_WORKSPACE.md](../engineering/AGENT_WORKSPACE.md)。
 
 东京当前为 `20261129-a75690839c7c`；源清单 SHA-256 为 `a75690839c7cbaaa010d5629669e7c2453625345427d734153bee1f84b0a432a`，应用镜像 ID 为 `sha256:efccf47d2f90691c19c9ce44c9306bfae9f18f35393c8a75e37a9f5a4e67d1a1`。沿用 008，无迁移，仅更新应用与 Web 静态文件。首轮健康探针遇到启动连接重置，自动回退；确认旧环境健康后改为有界等待，再切换成功。最后的创建弹窗收敛只替换静态页面，沿用已验证 API 镜像，不再重启后端。发布材料在 `.local/deploy-capture-20261129/`，最后静态候选在 `ui-refinement/`。
 
 当前证据：后端采集/归属/历史权限定向检查、合同生成、双 Web 构建、Mac 协议/历史隔离/进程停止/撤权定向检查与开发打包均已完成。公网 UI 的资料新建、编辑、归属、导入，以及录音/录屏切页、停止、原件上传与私有回执均已通过（媒体来源为合成流）。最终页面核对通过五框架条件选项、默认权限、角色说明展开/收起与 390px 布局；桌面创建按钮无需滚动可见。最后回查 API ready、十个服务 running、重启计数 0、无 OOM。当前授权的本地增量与东京体验发布已收口，不扩大到真实供应商账号或实机验收。
 
-本轮 Mac 开发包：`apps/mac/dist/FDEWorkbench-0.4.0-capture-agent/FDEWorkbench.app`。目录名不代表正式版本或签名发布；包内开发默认地址仍为 localhost。CLI 真实账号调用、Antigravity/Pi 安装、Apple 签名与设备权限另列；不能把协议合成检查称为五家真实账号验收。完整边界见 [EXTERNAL_REQUIREMENTS.md](EXTERNAL_REQUIREMENTS.md)。
+本轮 Mac 开发包：`apps/mac/dist/FDEWorkbench-0.4.0-capture-agent/FDEWorkbench.app`。目录名不代表正式版本或签名发布；包内开发默认地址仍为 localhost。CLI 真实账号调用、Antigravity/Pi 安装、Apple 签名与设备权限另列；不能把协议合成检查称为五家真实账号验收。完整边界见 [EXTERNAL_REQUIREMENTS.md](../operations/EXTERNAL_REQUIREMENTS.md)。

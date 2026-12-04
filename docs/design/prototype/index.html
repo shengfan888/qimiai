@@ -1,0 +1,1476 @@
+<!doctype html>
+<html lang="zh-CN" data-dir="atelier" data-platform="mac">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qimiai 界面原型 · 工坊 Atelier</title>
+<link rel="icon" href="data:,">
+<!-- 直接引用产品的真实样式：改了变量或组件，原型跟着变。
+     打开方式：在仓库根目录运行 python3 -m http.server 4791，再打开 http://localhost:4791/docs/design/prototype/（直接双击文件读不到样式） -->
+<link rel="stylesheet" href="../../../packages/ui/styles/tokens/base.css">
+<link rel="stylesheet" href="../../../packages/ui/styles/tokens/atelier.css">
+<link rel="stylesheet" href="../../../packages/ui/styles/ui.css">
+<link rel="stylesheet" href="../../../packages/ui/styles/app.css">
+<style>
+/* 只属于原型的脚手架：红绿灯、平台切换、状态板。产品代码不要照抄这一段（Mac 的红绿灯由系统画）。 */
+.titlebar { position: relative; }
+.traffic { display: none; position: absolute; left: 16px; top: 50%; translate: 0 -50%; gap: 8px; }
+[data-platform="mac"] .traffic { display: flex; }
+.traffic > i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 .5px var(--line-2); }
+.traffic > i:nth-child(1) { background: var(--danger); }
+.traffic > i:nth-child(2) { background: var(--warn); }
+.traffic > i:nth-child(3) { background: var(--ok); }
+[data-platform="web"] [data-cap="mac"], [data-platform="mac"] [data-cap="web"] { display: none; }
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: var(--sp-8) var(--sp-6); }
+.board > figure { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.board > .is-wide { grid-column: 1 / -1; }
+.board figcaption { display: flex; flex-direction: column; gap: 2px; }
+.specimen { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-3); min-height: 220px; padding: var(--sp-6); border-radius: var(--r-l); background: var(--bg-sunken); overflow: hidden; }
+.specimen > .titlebar { width: 100%; height: var(--topbar-h); border-radius: var(--r-ctl); }
+.specimen > .float-panel, .specimen > .dialog { max-width: 100%; }
+.specimen > .menu { width: 290px; align-self: flex-end; }
+.menubar { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-4); align-self: stretch; height: 26px; padding-inline: var(--sp-3); border-radius: var(--r-s); background: var(--fill-2); font-size: var(--fs-xs); font-weight: var(--fw-medium); }
+.menubar > .is-rec { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--r-xs); background: var(--fill-3); color: var(--danger-text); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<svg hidden aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+<symbol id="i-rss" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></symbol>
+<symbol id="i-folder-kanban" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/><path d="M8 10v4"/><path d="M12 10v2"/><path d="M16 10v6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-panel-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol>
+<symbol id="i-panel-right" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+<symbol id="i-square-pen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z"/></symbol>
+<symbol id="i-square" viewBox="0 0 24 24"><rect width="12" height="12" x="6" y="6" rx="2"/></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+<symbol id="i-arrow-down-to-line" viewBox="0 0 24 24"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></symbol>
+<symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-file-spreadsheet" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+<symbol id="i-audio-lines" viewBox="0 0 24 24"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></symbol>
+<symbol id="i-cloud-check" viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="m9 14 2 2 4-4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+<symbol id="i-git-compare" viewBox="0 0 24 24"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+<symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></symbol>
+<symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+<symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+</svg>
+
+<div class="app" id="app" data-sidebar="open">
+
+  <!-- ═══ 标题栏：左 收起侧栏 · 中 采集胶囊 · 右 ⌘K ═══ -->
+  <header class="titlebar" id="titlebar">
+    <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="titlebar-start">
+      <button class="btn btn-ghost btn-icon btn-sm" type="button" id="toggle-sidebar" aria-label="收起侧栏" data-tip="收起侧栏 ⌘\"><svg class="i"><use href="#i-panel-left"/></svg></button>
+      <span class="drop-hint"><svg class="i"><use href="#i-arrow-down-to-line"/></svg>松开，存到「待整理」</span>
+    </div>
+    <div class="capsule" id="capsule">
+      <button class="capsule-btn" type="button" id="cap-audio" data-idle data-cap="mac" data-tip="录音 ⌥⌘R"><svg class="i"><use href="#i-mic"/></svg>录音</button>
+      <span class="capsule-sep" data-idle data-cap="mac"></span>
+      <button class="capsule-btn" type="button" id="cap-screen" data-idle data-cap="mac" data-tip="录屏 ⌥⌘S"><svg class="i"><use href="#i-monitor"/></svg>录屏</button>
+      <span class="capsule-sep" data-idle data-cap="mac"></span>
+      <button class="capsule-btn" type="button" id="cap-note" data-idle data-tip="随手记 ⌥⌘N"><svg class="i"><use href="#i-square-pen"/></svg>随手记</button>
+      <div class="rec" aria-live="polite">
+        <span class="rec-dot"></span>
+        <span class="rec-label" id="rec-label">录音</span>
+        <span class="rec-time" id="rec-time">00:00</span>
+        <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <button class="btn btn-ghost btn-sm" type="button" id="rec-mark" data-tip="标记重点 ⌥⌘M"><svg class="i"><use href="#i-flag"/></svg>重点</button>
+        <button class="btn btn-ghost btn-sm btn-icon" type="button" id="rec-pause" aria-label="暂停" data-tip="暂停"><svg class="i"><use href="#i-pause"/></svg></button>
+        <button class="btn btn-ghost btn-sm" type="button" id="rec-stop"><svg class="i"><use href="#i-square"/></svg>停止</button>
+      </div>
+    </div>
+    <div class="titlebar-end">
+      <button class="btn btn-ghost btn-sm" type="button" id="open-cmdk" data-tip="搜索和命令"><svg class="i"><use href="#i-search"/></svg><span class="kbd">⌘K</span></button>
+      <button class="btn btn-ghost btn-sm" type="button" popovertarget="proto-menu">原型<svg class="i i-sm"><use href="#i-chevron-down"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ═══ 侧栏：上 四个固定入口 · 中 会话目录（按项目分组，不截断）· 下 设置、管理、同步 ═══ -->
+  <aside class="sidebar" aria-label="侧栏">
+    <nav class="nav" aria-label="主要入口">
+      <a class="nav-item" href="#/home" data-nav="home"><svg class="i"><use href="#i-home"/></svg>我的工作<span class="count">3</span></a>
+      <a class="nav-item" href="#/materials" data-nav="materials"><svg class="i"><use href="#i-layers"/></svg>资料</a>
+      <a class="nav-item" href="#/radar" data-nav="radar"><svg class="i"><use href="#i-rss"/></svg>雷达<span class="count">12</span></a>
+      <a class="nav-item" href="#/projects" data-nav="projects"><svg class="i"><use href="#i-folder-kanban"/></svg>项目</a>
+    </nav>
+    <div class="side-head">
+      <span class="nav-label">会话</span>
+      <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="新会话" data-tip="新会话 ⌘N" data-todo="新会话沿用当前项目，以及这个项目最近用的 CLI 和工作区；缺什么才展开补什么。"><svg class="i"><use href="#i-plus"/></svg></button>
+      <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="筛选会话" data-tip="筛选会话" data-todo="按标题、项目、工具筛选；长列表滚动加载，不截断。"><svg class="i"><use href="#i-search"/></svg></button>
+    </div>
+    <div class="side-scroll">
+      <div class="tree">
+        <button class="tree-head" type="button" aria-expanded="true"><svg class="i"><use href="#i-chevron-down"/></svg><span class="id-mark" data-id="1"></span><span class="grow truncate">华东物流 · 仓储数字化</span></button>
+        <div class="nav nav-sub">
+          <a class="nav-item" href="#/session" id="row-main" aria-current="page"><span class="grow truncate">梳理入库流程需求</span><span class="status status-warn" id="row-main-state" aria-label="等你确认"><span class="dot"></span></span><span class="tool-tag" title="Claude Code">C</span></a>
+          <a class="nav-item" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">收货差异接口联调</span><span class="tool-tag" title="Codex">X</span></a>
+          <a class="nav-item is-unread" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">现场访谈纪要整理</span><span class="unread-dot" aria-label="有未读"></span><span class="tool-tag" title="Pi Agent">P</span></a>
+          <a class="nav-item" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">库位编码规则草稿</span><span class="tool-tag" title="Antigravity">A</span></a>
+        </div>
+        <button class="tree-head" type="button" aria-expanded="true"><svg class="i"><use href="#i-chevron-down"/></svg><span class="id-mark" data-id="2"></span><span class="grow truncate">星河医疗 · 随访平台</span></button>
+        <div class="nav nav-sub">
+          <a class="nav-item" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">短信模板合规检查</span><span class="status status-live" aria-label="运行中"><span class="dot"></span></span><span class="tool-tag" title="Claude Code">C</span></a>
+          <a class="nav-item" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">随访表单字段梳理</span><span class="tool-tag" title="Codex">X</span></a>
+        </div>
+        <button class="tree-head" type="button" aria-expanded="false"><svg class="i"><use href="#i-chevron-down"/></svg><span class="id-mark" data-id="3"></span><span class="grow truncate">远航制造 · 设备点检</span><span class="count">3</span></button>
+        <div class="nav nav-sub">
+          <a class="nav-item" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">巡检路线草稿</span><span class="tool-tag" title="Claude Code">C</span></a>
+          <a class="nav-item" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">点检表识别抽查</span><span class="tool-tag" title="DSH">D</span></a>
+          <a class="nav-item" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">设备台账导入脚本</span><span class="tool-tag" title="Codex">X</span></a>
+        </div>
+        <button class="tree-head" type="button" aria-expanded="false"><svg class="i"><use href="#i-chevron-down"/></svg><span class="id-mark"></span><span class="grow truncate">未归项目</span><span class="count">4</span></button>
+        <div class="nav nav-sub">
+          <a class="nav-item" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">整理本周周报</span><span class="tool-tag" title="Claude Code">C</span></a>
+          <a class="nav-item" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">试新的 Codex 配置</span><span class="tool-tag" title="Codex">X</span></a>
+          <a class="nav-item" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">读 DSH 接入文档</span><span class="tool-tag" title="DSH">D</span></a>
+          <a class="nav-item" href="#/session" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="grow truncate">正则调试</span><span class="tool-tag" title="Pi Agent">P</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="side-foot">
+      <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="设置" data-tip="设置 ⌘," data-todo="设置分区：通用、快捷键、录制、CLI 与模型、角色、账号与同步、外观。"><svg class="i"><use href="#i-settings"/></svg></button>
+      <button class="btn btn-ghost btn-sm" type="button" data-todo="管理分区：输入管理员密码后进入，成员、客户、设备、模型与额度、审计、作业、备份。">管理</button>
+      <span class="status status-ok"><span class="dot"></span>已同步</span>
+    </div>
+  </aside>
+
+  <main class="sheet">
+
+    <!-- ═══ 会话 /agents/:id ═══ -->
+    <section class="view" data-view="session">
+      <div class="view-main">
+        <header class="topbar">
+          <nav class="crumbs" aria-label="位置"><a href="#/project">华东物流 · 仓储数字化</a><span class="sep">/</span><span aria-current="page">梳理入库流程需求</span></nav>
+          <span class="tool-tag" title="Claude Code">C</span>
+          <span class="status status-warn" id="session-state"><span class="dot"></span><span>等你确认</span></span>
+          <span class="grow"></span>
+          <button class="btn btn-sm" type="button" id="stop-btn" data-cap="mac"><svg class="i"><use href="#i-square"/></svg>停止</button>
+          <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="在新窗口打开" data-tip="在新窗口打开" data-todo="新窗口和主窗口形态一样，各自记住位置、侧栏和打开的对象。"><svg class="i"><use href="#i-external-link"/></svg></button>
+          <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="检查器" data-tip="检查器 ⌥⌘I" data-toggle-inspector aria-pressed="true"><svg class="i"><use href="#i-panel-right"/></svg></button>
+          <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="更多" data-tip="更多" data-todo="归档、移到项目、复制链接、导出。"><svg class="i"><use href="#i-ellipsis"/></svg></button>
+        </header>
+        <div class="sheet-main" id="session-scroll">
+          <div class="convo">
+            <nav class="minimap" aria-label="定位条">
+              <a href="#" class="is-unloaded" aria-label="第 1 轮 · 读项目背景和合同范围"></a>
+              <a href="#" class="is-unloaded" aria-label="第 2 轮 · 列出客户现有系统"></a>
+              <a href="#" class="is-unloaded" aria-label="第 3 轮 · 对比两个仓的入库流程"></a>
+              <a href="#" class="is-unloaded" aria-label="第 4 轮 · 整理现场访谈提纲"></a>
+              <a href="#turn-5" aria-label="第 5 轮 · 按 SOP 和录音拆需求"></a>
+              <a href="#turn-6" aria-current="true" aria-label="第 6 轮 · 补质检抽样单测"></a>
+            </nav>
+            <div class="chat" id="chat">
+              <button class="btn btn-ghost btn-sm load-earlier" type="button" data-todo="长会话分段加载：滚到顶自动加载更早的部分，也可以点定位条直接跳过去。"><svg class="i"><use href="#i-arrow-up"/></svg>加载更早的 4 轮</button>
+
+              <div class="msg msg-user" id="turn-5">
+                <div class="bubble">根据这份 SOP 和昨天的现场录音，把入库流程拆成需求条目，标出和客户口头说法不一致的地方。</div>
+                <div class="attach-row">
+                  <span class="source"><svg class="i"><use href="#i-file-text"/></svg>入库SOP_v3.pdf</span>
+                  <span class="source"><svg class="i"><use href="#i-audio-lines"/></svg>现场录音 12-02 · 42:10</span>
+                </div>
+              </div>
+
+              <div class="msg">
+                <details class="toolgroup">
+                  <summary><svg class="i"><use href="#i-wrench"/></svg>读了 2 个文件 · 搜索资料 1 次 · 38 秒<svg class="i"><use href="#i-chevron-right"/></svg></summary>
+                  <div class="toolgroup-list">
+                    <div class="toolcall is-done"><svg class="i"><use href="#i-check"/></svg>读取 入库SOP_v3.pdf（14 页）</div>
+                    <div class="toolcall is-done"><svg class="i"><use href="#i-check"/></svg>读取 现场录音 12-02 的转写（42:10）</div>
+                    <div class="toolcall is-done"><svg class="i"><use href="#i-check"/></svg>搜索资料"收货差异"，命中 6 处</div>
+                  </div>
+                </details>
+                <div class="prose">
+                  <p>入库按 SOP 分收货、质检、上架三段，我拆成了 9 条需求。和现场录音对照，有 <strong>3 处说法不一致</strong>：</p>
+                  <h3>收货</h3>
+                  <ul>
+                    <li><strong>R-12 收货差异当天闭环。</strong>SOP 写"差异单 48 小时内处理"<button class="cite" type="button" data-ev="1" aria-label="来源 1：入库SOP_v3.pdf 第 6 页">1</button>，仓库主管在录音 18:40 说"当天必须清"<button class="cite" type="button" data-ev="2" aria-label="来源 2：现场录音 12-02 18:40">2</button>。建议以录音为准，发到门户请客户确认。</li>
+                    <li><strong>R-13 到货预约。</strong>SOP 里有，现场说已经停用半年，建议删掉。</li>
+                  </ul>
+                  <h3>质检</h3>
+                  <ul>
+                    <li><strong>R-14 抽样比例。</strong>SOP 统一抽 5%，录音 26:15 提到 A 类供应商一直免检<button class="cite" type="button" data-ev="3" aria-label="来源 3：现场录音 12-02 26:15">3</button>。需要客户给一份供应商分级名单。</li>
+                  </ul>
+                  <h3>上架</h3>
+                  <ul>
+                    <li><strong>R-15 按库位编码推荐上架位置。</strong>缺库位编码表，已经在项目里向客户要了。</li>
+                  </ul>
+                  <p>9 条都写进了项目的「需求」，状态是草稿。</p>
+                </div>
+                <div class="turn-meta">本轮实际 · Opus 5.5 · 强度 高 · FDE 需求拆解官 v3 · CLI 回报</div>
+              </div>
+
+              <div class="msg msg-user" id="turn-6">
+                <div class="bubble">R-14 先按 A 类免检处理。在 hd-wms 里把质检抽样的单测补上，跑一下。</div>
+              </div>
+
+              <div class="msg" id="turn-6-answer">
+                <details class="toolgroup" open>
+                  <summary><svg class="i"><use href="#i-wrench"/></svg>读了 2 个文件 · 改了 1 个文件<svg class="i"><use href="#i-chevron-right"/></svg></summary>
+                  <div class="toolgroup-list">
+                    <div class="toolcall is-done"><svg class="i"><use href="#i-check"/></svg>读取 wms/inbound/qc.py</div>
+                    <div class="toolcall is-done"><svg class="i"><use href="#i-check"/></svg>读取 wms/suppliers/grade.py</div>
+                    <div class="toolcall is-done"><svg class="i"><use href="#i-check"/></svg>修改 tests/inbound/test_qc_sampling.py<span class="delta delta-good">+42</span><span class="delta delta-bad">−3</span></div>
+                  </div>
+                </details>
+                <div class="card" id="ask" role="group" aria-label="权限请求">
+                  <div class="card-head">
+                    <span class="row"><svg class="i"><use href="#i-terminal"/></svg><span class="card-title">Claude 想运行一条命令</span></span>
+                    <span class="status status-warn"><span class="dot"></span>等你确认</span>
+                  </div>
+                  <div class="card-body ask-body">
+                    <div class="codeblock"><pre>pytest tests/inbound -q</pre></div>
+                    <p class="hint">在 ~/work/hd-wms 里运行。这个会话的权限是"按需询问"，可以在输入框下面的权限里改。</p>
+                  </div>
+                  <div class="card-foot" data-cap="mac">
+                    <button class="btn btn-primary btn-sm" type="button" id="ask-allow">允许运行</button>
+                    <button class="btn btn-sm" type="button" id="ask-always">以后都允许 pytest</button>
+                    <span class="grow"></span>
+                    <button class="btn btn-ghost btn-sm" type="button" id="ask-deny">拒绝</button>
+                  </div>
+                  <div class="card-foot text-2 small" data-cap="web">这条请求要到 Mac 上处理。</div>
+                </div>
+              </div>
+
+              <div class="composer-dock">
+                <div class="composer" data-cap="mac">
+                  <textarea id="session-input" rows="1" aria-label="给 Claude 发消息" placeholder="补充说明会在这一轮结束后发送"></textarea>
+                  <div class="composer-bar">
+                    <div class="composer-chips">
+                      <button class="btn btn-ghost btn-sm" type="button" data-todo="切换 CLI：Claude Code、Codex、Antigravity、Pi Agent、DSH。没装的在这里直接装。"><span class="tool-tag">C</span>Claude Code</button>
+                      <button class="btn btn-ghost btn-sm" type="button" id="model-chip" popovertarget="model-menu">Opus 5.5<span class="text-3">跟随 CLI</span></button>
+                      <button class="btn btn-ghost btn-sm" type="button" id="effort-chip" popovertarget="model-menu">强度 高</button>
+                      <button class="btn btn-ghost btn-sm" type="button" data-todo="权限：按需询问 / 完全访问。第一次给某个 CLI 加某个工作区完全访问时，Mac 弹一次原生确认，之后记住。"><svg class="i"><use href="#i-shield"/></svg>按需询问</button>
+                      <button class="btn btn-ghost btn-sm" type="button" data-todo="角色：6 个内置角色，可以编辑，每次改动留版本。"><span class="avatar avatar-sm" data-id="3">需</span>FDE 需求拆解官</button>
+                      <button class="btn btn-ghost btn-sm" type="button" data-todo="工作区：本机文件夹，或者为这个会话新建一个独立工作树。"><svg class="i"><use href="#i-folder"/></svg>hd-wms</button>
+                    </div>
+                    <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="添加附件" data-tip="添加附件，也可以直接拖进来" data-todo="文件、文件夹、资料库里的资料都能当附件。"><svg class="i"><use href="#i-paperclip"/></svg></button>
+                    <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="听写" data-tip="听写" data-todo="用系统听写，Mac 内嵌页里也能用。"><svg class="i"><use href="#i-mic"/></svg></button>
+                    <button class="btn btn-icon btn-send" type="button" id="send-btn" aria-label="停止这一轮" data-tip="停止这一轮"><svg class="i"><use href="#i-square"/></svg></button>
+                  </div>
+                </div>
+                <div class="composer" data-cap="web">
+                  <div class="row"><svg class="i"><use href="#i-monitor"/></svg><span class="grow text-2">这个会话在你的 Mac 上运行，网页上只能看历史。</span><button class="btn btn-primary btn-sm" type="button" data-todo="会在 Mac 应用里打开同一个会话。">在 Mac 上继续</button></div>
+                </div>
+                <div class="composer-hint" data-cap="mac">Enter 发送 · ⇧Enter 换行 · 文件拖到输入框是附件，拖到标题栏是存进资料</div>
+              </div>
+            </div>
+            <span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 检查器：文件 · 网页 · 差异 · 证据 · 详情 -->
+      <aside class="inspector" id="inspector" aria-label="检查器">
+        <div class="inspector-tabs" role="tablist" aria-label="检查器">
+          <button class="inspector-tab" type="button" role="tab" data-tab="files" aria-selected="false" aria-label="文件" data-tip="文件"><svg class="i"><use href="#i-folder"/></svg></button>
+          <button class="inspector-tab" type="button" role="tab" data-tab="web" aria-selected="false" aria-label="网页" data-tip="网页"><svg class="i"><use href="#i-globe"/></svg></button>
+          <button class="inspector-tab" type="button" role="tab" data-tab="diff" aria-selected="false" aria-label="差异" data-tip="差异"><svg class="i"><use href="#i-git-compare"/></svg></button>
+          <button class="inspector-tab" type="button" role="tab" data-tab="evidence" aria-selected="false" aria-label="证据" data-tip="证据"><svg class="i"><use href="#i-book-open"/></svg></button>
+          <button class="inspector-tab" type="button" role="tab" data-tab="details" aria-selected="true" aria-label="详情" data-tip="详情"><svg class="i"><use href="#i-info"/></svg></button>
+          <span class="grow"></span>
+          <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="收起检查器" data-toggle-inspector><svg class="i"><use href="#i-x"/></svg></button>
+        </div>
+
+        <div class="inspector-body" data-pane="details">
+          <section>
+            <div class="section-label">模型与强度</div>
+            <dl class="dl">
+              <dt>设置</dt><dd>跟随 CLI · Opus 5.5<div class="text-3 small mono">~/.claude/settings.json</div></dd>
+              <dt>本会话</dt><dd id="dd-session-model">没有单独指定</dd>
+              <dt>本轮实际</dt><dd>Opus 5.5 · 强度 高<div class="text-3 small">CLI 回报，第 6 轮</div></dd>
+            </dl>
+          </section>
+          <section>
+            <div class="section-label">会话</div>
+            <dl class="dl">
+              <dt>项目</dt><dd><span class="row"><span class="id-mark" data-id="1"></span>华东物流 · 仓储数字化</span></dd>
+              <dt>角色</dt><dd>FDE 需求拆解官 · v3</dd>
+              <dt>工作区</dt><dd class="mono">~/work/hd-wms</dd>
+              <dt>分支</dt><dd><span class="mono">fde/inbound-qc</span><div class="text-3 small">独立工作树</div></dd>
+              <dt>权限</dt><dd>按需询问</dd>
+              <dt>开始</dt><dd class="num">12-03 09:41 · 第 6 轮</dd>
+              <dt>保存</dt><dd><span class="save-state" data-state="synced"><svg class="i"><use href="#i-cloud-check"/></svg>已同步</span></dd>
+            </dl>
+          </section>
+          <section>
+            <div class="section-label">引用的资料版本</div>
+            <a class="ref" href="#/materials"><svg class="i"><use href="#i-file-text"/></svg><span class="truncate">入库SOP_v3.pdf</span><span class="text-3">v3 · 11-30</span></a>
+            <a class="ref" href="#/materials"><svg class="i"><use href="#i-audio-lines"/></svg><span class="truncate">现场录音 12-02</span><span class="text-3">转写 v2</span></a>
+          </section>
+        </div>
+
+        <div class="inspector-body" data-pane="files" hidden>
+          <section>
+            <div class="section-label mono">~/work/hd-wms · fde/inbound-qc</div>
+            <a class="ref" href="#" data-todo="点文件在检查器里预览，双击用默认应用打开。"><svg class="i"><use href="#i-file"/></svg><span class="mono truncate">wms/inbound/qc.py</span><span class="badge">改</span></a>
+            <a class="ref" href="#" data-todo="点文件在检查器里预览，双击用默认应用打开。"><svg class="i"><use href="#i-file"/></svg><span class="mono truncate">wms/inbound/receiving.py</span></a>
+            <a class="ref" href="#" data-todo="点文件在检查器里预览，双击用默认应用打开。"><svg class="i"><use href="#i-file"/></svg><span class="mono truncate">wms/suppliers/grade.py</span></a>
+            <a class="ref" href="#" data-todo="点文件在检查器里预览，双击用默认应用打开。"><svg class="i"><use href="#i-file"/></svg><span class="mono truncate">tests/inbound/test_qc_sampling.py</span><span class="badge badge-ok">新</span></a>
+            <a class="ref" href="#" data-todo="点文件在检查器里预览，双击用默认应用打开。"><svg class="i"><use href="#i-file-text"/></svg><span class="mono truncate">docs/inbound.md</span></a>
+          </section>
+        </div>
+
+        <div class="inspector-body" data-pane="web" hidden>
+          <div class="empty">
+            <svg class="i i-xl text-3"><use href="#i-globe"/></svg>
+            <div class="empty-title">没有打开的网页</div>
+            <p class="empty-desc">会话里出现的链接、本机的预览地址在这里打开，不用切到浏览器。</p>
+            <div class="empty-actions"><button class="btn btn-sm" type="button" data-todo="内置浏览器在 F2 接入。">打开 localhost:5173</button></div>
+          </div>
+        </div>
+
+        <div class="inspector-body" data-pane="diff" hidden>
+          <section>
+            <div class="section-label">这个会话改了 2 个文件</div>
+            <a class="ref" href="#" data-todo="点开看完整差异，可以逐块接受或撤回。"><svg class="i"><use href="#i-file"/></svg><span class="mono truncate">tests/inbound/test_qc_sampling.py</span><span><span class="delta delta-good">+42</span> <span class="delta delta-bad">−3</span></span></a>
+            <a class="ref" href="#" data-todo="点开看完整差异，可以逐块接受或撤回。"><svg class="i"><use href="#i-file"/></svg><span class="mono truncate">wms/inbound/qc.py</span><span><span class="delta delta-good">+6</span> <span class="delta delta-bad">−1</span></span></a>
+          </section>
+          <div class="codeblock">
+            <div class="codeblock-head"><span class="mono">test_qc_sampling.py</span><span class="text-3">+42 −3</span></div>
+<pre><span class="tok-c">@@ -18,6 +18,24 @@</span>
+<span class="tok-s">+def test_a_class_supplier_skips_qc():</span>
+<span class="tok-s">+    lot = make_lot(supplier=A_CLASS)</span>
+<span class="tok-s">+    assert sampling_rate(lot) == 0</span>
+
+<span class="tok-s">+def test_empty_grade_list_samples_all():</span>
+<span class="tok-s">+    assert sampling_rate(make_lot(), grades={}) == 1</span></pre>
+          </div>
+        </div>
+
+        <div class="inspector-body" data-pane="evidence" hidden>
+          <div class="evidence" id="ev-1">
+            <a class="ref" href="#/materials"><svg class="i"><use href="#i-file-text"/></svg><span class="truncate">入库SOP_v3.pdf</span><span class="text-3">第 6 页</span></a>
+            <blockquote class="quote">收货员发现数量或规格不符时，填写差异单，48 小时内由采购确认处理方式。</blockquote>
+          </div>
+          <div class="evidence" id="ev-2">
+            <a class="ref" href="#/materials"><svg class="i"><use href="#i-audio-lines"/></svg><span class="truncate">现场录音 12-02</span><span class="text-3 num">18:40</span></a>
+            <blockquote class="quote">差异单当天必须清，不能拖到第二天，第二天车就来了，堆在月台上更乱。</blockquote>
+          </div>
+          <div class="evidence" id="ev-3">
+            <a class="ref" href="#/materials"><svg class="i"><use href="#i-audio-lines"/></svg><span class="truncate">现场录音 12-02</span><span class="text-3 num">26:15</span></a>
+            <blockquote class="quote">A 类供应商我们一直是免检的，SOP 没改过来。</blockquote>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ═══ 我的工作 / ═══ -->
+    <section class="view" data-view="home" hidden>
+      <div class="view-main">
+        <header class="topbar">
+          <nav class="crumbs" aria-label="位置"><span aria-current="page">我的工作</span></nav>
+          <span class="grow"></span>
+          <span class="text-3 small">12 月 3 日 周三</span>
+        </header>
+        <div class="sheet-main">
+          <div class="page page-narrow">
+            <div class="composer">
+              <textarea id="home-input" rows="1" aria-label="开始一个 Agent 会话，或记一句" placeholder="开始一个 Agent 会话，或记一句"></textarea>
+              <div class="composer-bar">
+                <div class="composer-chips">
+                  <button class="btn btn-ghost btn-sm" type="button" data-todo="CLI 默认用这个项目最近用的那个。"><span class="tool-tag">C</span>Claude Code</button>
+                  <button class="btn btn-ghost btn-sm" type="button" data-todo="项目默认是你最近在做的那个。"><span class="id-mark" data-id="1"></span>华东物流 · 仓储数字化</button>
+                  <button class="btn btn-ghost btn-sm" type="button" data-todo="工作区默认是这个项目最近用的文件夹。"><svg class="i"><use href="#i-folder"/></svg>hd-wms</button>
+                </div>
+                <button class="btn btn-ghost btn-sm" type="button" id="home-note" data-tip="存成随手记，不开会话">记一句</button>
+                <button class="btn btn-primary btn-icon btn-send" type="button" id="home-send" aria-label="开始会话" data-tip="开始会话"><svg class="i"><use href="#i-arrow-up"/></svg></button>
+              </div>
+            </div>
+
+            <section class="block">
+              <div class="block-head"><h2 class="h4">等我处理</h2><span class="count">3</span><span class="grow"></span><a class="link small" href="#" data-todo="通知合并到这里；完整列表在 /notifications。">查看全部</a></div>
+              <div class="list">
+                <div class="list-row">
+                  <span class="tool-tag" title="Claude Code">C</span>
+                  <div class="grow"><div class="list-title">Claude 想运行 <span class="code">pytest tests/inbound -q</span></div><div class="list-desc">梳理入库流程需求 · 华东物流 · 3 分钟前</div></div>
+                  <a class="btn btn-sm" href="#/session">去处理</a>
+                </div>
+                <div class="list-row">
+                  <span class="avatar avatar-sm" data-id="2">周</span>
+                  <div class="grow"><div class="list-title">周敏（客户）评论了 R-12 收货差异当天闭环</div><div class="list-desc">"差异超过 5% 的要主管复核，其余收货员自己关单。" · 10 分钟前</div></div>
+                  <button class="btn btn-sm" type="button" data-todo="在需求页的讨论里回复，客户在门户能看到。">回复</button>
+                </div>
+                <div class="list-row">
+                  <svg class="i"><use href="#i-audio-lines"/></svg>
+                  <div class="grow"><div class="list-title">现场录音 12-02 转写失败</div><div class="list-desc">第 38 分钟之后没有声音，前面的转写已经保留 · 华东物流</div></div>
+                  <span class="badge badge-danger">处理失败</span>
+                  <button class="btn btn-sm" type="button" data-todo="只重跑失败的那一步，不从头来。">只重试失败的一步</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="block">
+              <div class="block-head"><h2 class="h4">继续</h2></div>
+              <div class="list">
+                <a class="list-row" href="#/session"><span class="tool-tag" title="Claude Code">C</span><div class="grow"><div class="list-title">梳理入库流程需求</div><div class="list-desc">会话 · 华东物流 · 等你确认</div></div><span class="text-3 small">3 分钟前</span></a>
+                <a class="list-row" href="#" data-todo="文稿式页面：正文 16px、最宽 720px。"><svg class="i"><use href="#i-file-text"/></svg><div class="grow"><div class="list-title">随访平台需求说明 v2</div><div class="list-desc">文稿 · 星河医疗 · 你昨天 18:20 改过</div></div><span class="text-3 small">昨天</span></a>
+                <a class="list-row" href="#" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="tool-tag" title="Codex">X</span><div class="grow"><div class="list-title">收货差异接口联调</div><div class="list-desc">会话 · 华东物流 · 已停止</div></div><span class="text-3 small">2 小时前</span></a>
+                <a class="list-row" href="#" data-todo="草稿每个会话单独存在本机。"><svg class="i"><use href="#i-square-pen"/></svg><div class="grow"><div class="list-title">设备点检巡检路线（没写完）</div><div class="list-desc">草稿 · 远航制造</div></div><span class="text-3 small">昨天</span></a>
+              </div>
+            </section>
+
+            <section class="block">
+              <div class="block-head"><h2 class="h4">待整理</h2><span class="count">5</span><span class="grow"></span><a class="link small" href="#/materials">在资料里看</a></div>
+              <div class="list">
+                <div class="list-row"><svg class="i"><use href="#i-mic"/></svg><div class="grow"><div class="list-title">录音 12-03 09:12</div><div class="list-desc">18 分钟 · 1 处重点 · 已同步</div></div><button class="btn btn-sm" type="button" data-todo="归到项目：最近的项目在前，也能搜。">归到项目</button><button class="btn btn-ghost btn-sm" type="button" data-todo="稍后：留在待整理，明天再提醒。">稍后</button></div>
+                <div class="list-row"><svg class="i"><use href="#i-square-pen"/></svg><div class="grow"><div class="list-title truncate">扫码枪要同时支持一维码和 DataMatrix，B 区 Wi-Fi 弱，要能离线先存</div><div class="list-desc">随手记 · 今天 08:55</div></div><button class="btn btn-sm" type="button" data-todo="归到项目：最近的项目在前，也能搜。">归到项目</button><button class="btn btn-ghost btn-sm" type="button" data-todo="稍后：留在待整理，明天再提醒。">稍后</button></div>
+                <div class="list-row"><svg class="i"><use href="#i-video"/></svg><div class="grow"><div class="list-title">旧 WMS 入库操作演示</div><div class="list-desc">录屏 6:12 · 转写中 62%</div></div><button class="btn btn-sm" type="button" data-todo="归到项目：最近的项目在前，也能搜。">归到项目</button><button class="btn btn-ghost btn-sm" type="button" data-todo="稍后：留在待整理，明天再提醒。">稍后</button></div>
+                <div class="list-row"><svg class="i"><use href="#i-file-spreadsheet"/></svg><div class="grow"><div class="list-title">库位编码表_草稿.xlsx</div><div class="list-desc">拖入 · 今天 09:20</div></div><button class="save-state" type="button" data-state="failed" data-todo="只重试失败的那一步：上传。"><svg class="i"><use href="#i-alert"/></svg>保存失败 · 重试</button></div>
+                <div class="list-row"><svg class="i"><use href="#i-link"/></svg><div class="grow"><div class="list-title">冷链仓储温控记录要求（征求意见稿）</div><div class="list-desc">网页剪存 · 来自雷达</div></div><button class="btn btn-sm" type="button" data-todo="归到项目：最近的项目在前，也能搜。">归到项目</button><button class="btn btn-ghost btn-sm" type="button" data-todo="稍后：留在待整理，明天再提醒。">稍后</button></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 资料 /materials ═══ -->
+    <section class="view" data-view="materials" hidden>
+      <div class="view-main">
+        <header class="topbar">
+          <nav class="crumbs" aria-label="位置"><span aria-current="page">资料</span></nav>
+          <span class="text-3 small num">128 条</span>
+          <span class="grow"></span>
+          <div class="seg" role="group" aria-label="视图">
+            <button class="seg-item" type="button" aria-pressed="true"><svg class="i"><use href="#i-layout-grid"/></svg>卡片</button>
+            <button class="seg-item" type="button" aria-pressed="false" data-todo="列表视图：同样的信息排成紧凑行，适合多选后批量归项目、归档、删除（都能撤销）。"><svg class="i"><use href="#i-list"/></svg>列表</button>
+          </div>
+          <button class="btn btn-primary btn-sm" type="button" data-todo="导入文件、文件夹、网页，或者从本机目录同步。"><svg class="i"><use href="#i-plus"/></svg>导入</button>
+          <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="更多" data-tip="更多" data-todo="按项目筛选、排序、导出。"><svg class="i"><use href="#i-ellipsis"/></svg></button>
+        </header>
+        <div class="sheet-main">
+          <div class="page">
+            <div class="toolbar" role="group" aria-label="筛选">
+              <button class="chip" type="button" data-filter="all" aria-pressed="true">全部</button>
+              <button class="chip" type="button" data-filter="inbox" aria-pressed="false">待整理 5</button>
+              <button class="chip" type="button" data-filter="audio" aria-pressed="false">录音</button>
+              <button class="chip" type="button" data-filter="screen" aria-pressed="false">录屏</button>
+              <button class="chip" type="button" data-filter="note" aria-pressed="false">随手记</button>
+              <button class="chip" type="button" data-filter="doc" aria-pressed="false">文稿</button>
+              <button class="chip" type="button" data-filter="file" aria-pressed="false">文件</button>
+              <button class="chip" type="button" data-filter="web" aria-pressed="false">网页</button>
+            </div>
+            <div class="masonry">
+              <article class="card mat card-link" data-kind="audio" data-todo="资料详情是文稿式页面：原件、转写、摘要并排，来源在检查器里对照。">
+                <div class="mat-head"><svg class="i i-sm"><use href="#i-audio-lines"/></svg>录音<span class="num">12-02 14:30</span></div>
+                <h3 class="mat-title">仓库主管访谈 · 入库现场</h3>
+                <div class="wave" data-seed="7" data-marks="12,31" aria-hidden="true"></div>
+                <p class="mat-excerpt">"差异单当天必须清，不能拖到第二天，第二天车就来了，堆在月台上更乱。"</p>
+                <div class="mat-foot"><span class="id-mark" data-id="1"></span>华东物流 · 42:10 · 2 处重点<span class="badge badge-ok">已就绪</span></div>
+              </article>
+              <article class="card mat card-link" data-kind="doc" data-todo="资料详情是文稿式页面：原件、转写、摘要并排，来源在检查器里对照。">
+                <div class="mat-head"><svg class="i i-sm"><use href="#i-file-text"/></svg>PDF · 14 页<span class="num">11-30</span></div>
+                <h3 class="mat-title">入库SOP_v3.pdf</h3>
+                <p class="mat-excerpt">4.2 收货差异：收货员发现数量或规格不符时，填写差异单，48 小时内由采购确认处理方式。差异单一式两联，一联随货……</p>
+                <div class="mat-foot"><span class="id-mark" data-id="1"></span>华东物流<span class="badge">待审阅 · AI 候选 2 条</span></div>
+              </article>
+              <article class="card mat card-link" data-kind="note" data-inbox data-todo="随手记打开后可以接着写，草稿实时存本机。">
+                <div class="mat-head"><svg class="i i-sm"><use href="#i-square-pen"/></svg>随手记<span class="num">今天 08:55</span></div>
+                <p class="mat-excerpt">扫码枪要同时支持一维码和 DataMatrix，现场有两种标签。B 区 Wi-Fi 很弱，要能离线先存，联网后补传。</p>
+                <div class="mat-foot"><span class="id-mark"></span>未归项目<button class="btn btn-sm" type="button" data-todo="归到项目：最近的项目在前，也能搜。">归到项目</button></div>
+              </article>
+              <article class="card mat card-link" data-kind="screen" data-inbox data-todo="录屏详情：视频、章节、转写并排。">
+                <div class="mat-head"><svg class="i i-sm"><use href="#i-video"/></svg>录屏 · 6:12<span class="num">昨天 16:05</span></div>
+                <h3 class="mat-title">旧 WMS 入库操作演示</h3>
+                <ul class="mat-list">
+                  <li><span class="num text-3">00:00</span>登录和选仓</li>
+                  <li><span class="num text-3">01:20</span>新建入库单</li>
+                  <li><span class="num text-3">03:45</span>差异登记，要切三个页面</li>
+                </ul>
+                <div class="progress" data-pct="62" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="转写进度"></div>
+                <div class="mat-foot"><span class="id-mark"></span>未归项目<span class="badge badge-info">转写中 62%</span></div>
+              </article>
+              <article class="card mat card-link" data-kind="web" data-todo="网页剪存：保存原文和摘录；没接翻译就不出现'双语'。">
+                <div class="mat-head"><svg class="i i-sm"><use href="#i-link"/></svg>网页 · 来自雷达<span class="num">12-01</span></div>
+                <h3 class="mat-title">冷链仓储温控记录要求（征求意见稿）</h3>
+                <p class="mat-excerpt">摘录：冷库温度至少每 30 分钟记录一次，记录保存不少于两年；超出范围要在 1 小时内留下原因说明……</p>
+                <div class="mat-foot"><span class="id-mark" data-id="1"></span>华东物流<span>行业资讯</span></div>
+              </article>
+              <article class="card mat card-link" data-kind="file" data-inbox data-todo="文件详情：本机预览、版本、可见范围。">
+                <div class="mat-head"><svg class="i i-sm"><use href="#i-file-spreadsheet"/></svg>表格 · 3 个工作表<span class="num">今天 09:20</span></div>
+                <h3 class="mat-title">库位编码表_草稿.xlsx</h3>
+                <p class="mat-excerpt">A 区 01–24 排，B 区 01–18 排；高位货架层号从 1 开始，底层是地堆位……</p>
+                <div class="mat-foot"><span class="id-mark"></span>未归项目<button class="save-state" type="button" data-state="failed" data-todo="只重试失败的那一步：上传。"><svg class="i"><use href="#i-alert"/></svg>保存失败 · 重试</button></div>
+              </article>
+              <article class="card mat card-link" data-kind="doc" data-todo="文稿式页面：正文 16px、最宽 720px。">
+                <div class="mat-head"><svg class="i i-sm"><use href="#i-file-text"/></svg>文稿<span class="num">昨天 18:20</span></div>
+                <h3 class="mat-title">随访平台需求说明 v2</h3>
+                <p class="mat-excerpt">出院后第 3、7、30 天自动推送随访表；患者没填，第二天短信提醒一次，不重复打扰。</p>
+                <div class="mat-foot"><span class="id-mark" data-id="2"></span>星河医疗<span class="save-state" data-state="synced"><svg class="i"><use href="#i-cloud-check"/></svg>已同步</span></div>
+              </article>
+              <article class="card mat card-link" data-kind="file" data-todo="图片详情：原图和识别出的文字并排，可以逐条采用。">
+                <div class="mat-head"><svg class="i i-sm"><use href="#i-image"/></svg>图片<span class="num">12-02 15:10</span></div>
+                <h3 class="mat-title">白板照片 · 上架动线</h3>
+                <p class="mat-excerpt">A 区 → 复核台 → 上架；高位货架要叉车；退货暂存在 C 区门口……</p>
+                <div class="mat-foot"><span class="id-mark" data-id="1"></span>华东物流<span class="badge badge-info">识别中</span></div>
+              </article>
+              <article class="card mat card-link" data-kind="audio" data-todo="资料详情是文稿式页面：原件、转写、摘要并排，来源在检查器里对照。">
+                <div class="mat-head"><svg class="i i-sm"><use href="#i-audio-lines"/></svg>录音<span class="num">11-29 10:00</span></div>
+                <h3 class="mat-title">随访科室周会</h3>
+                <div class="wave" data-seed="23" data-marks="40" aria-hidden="true"></div>
+                <p class="mat-excerpt">"表单别超过 12 题，老人填不完。"</p>
+                <div class="mat-foot"><span class="id-mark" data-id="2"></span>星河医疗 · 31:05<span class="badge badge-ok">已就绪</span></div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 雷达 /radar ═══ -->
+    <section class="view" data-view="radar" hidden>
+      <div class="view-main">
+        <header class="topbar">
+          <nav class="crumbs" aria-label="位置"><span aria-current="page">雷达</span></nav>
+          <div class="seg" role="group" aria-label="范围">
+            <button class="seg-item" type="button" aria-pressed="true">未读 12</button>
+            <button class="seg-item" type="button" aria-pressed="false" data-todo="全部条目，按时间倒序。">全部</button>
+            <button class="seg-item" type="button" aria-pressed="false" data-todo="存到资料里的条目。">已存</button>
+          </div>
+          <span class="grow"></span>
+          <button class="btn btn-sm" type="button" data-todo="订阅源：每个源单独排队刷新，不再只刷前 30 个。"><svg class="i"><use href="#i-rss"/></svg>订阅源 24</button>
+        </header>
+        <div class="reader">
+          <div class="reader-list" id="reader-list">
+            <button class="reader-item is-unread" type="button" aria-current="true"><span class="reader-meta"><span class="id-mark" data-id="1"></span>行业资讯 · 2 小时前</span><span class="reader-title">冷链仓储温控记录要求（征求意见稿）</span><span class="mat-excerpt">冷库温度至少每 30 分钟记录一次，记录保存不少于两年；超出范围要在 1 小时内留下原因说明。征求意见到本月 20 日，正式稿预计明年一季度执行。</span></button>
+            <button class="reader-item is-unread" type="button"><span class="reader-meta"><span class="id-mark" data-id="1"></span>同行动态 · 5 小时前</span><span class="reader-title">一家区域物流公司上线箱式穿梭车仓</span><span class="mat-excerpt">入库效率说是提升了一倍，但前提是来货包装统一；混装来货仍然走人工收货口。</span></button>
+            <button class="reader-item is-unread" type="button"><span class="reader-meta"><span class="id-mark" data-id="2"></span>行业资讯 · 昨天</span><span class="reader-title">随访数据接口规范更新：新增知情同意字段</span><span class="mat-excerpt">新版规范要求随访记录带上知情同意的时间和方式，旧接口保留到明年 6 月。</span></button>
+            <button class="reader-item" type="button"><span class="reader-meta"><span class="id-mark" data-id="3"></span>技术博客 · 2 天前</span><span class="reader-title">设备点检电子化：从纸质表到扫码打卡</span><span class="mat-excerpt">巡检点贴码，漏检自动提醒；难点在于老设备没有统一编号，先补台账再上系统。</span></button>
+            <button class="reader-item" type="button"><span class="reader-meta"><span class="id-mark"></span>开源项目 · 3 天前</span><span class="reader-title">一个收货扫码打印的开源实现</span><span class="mat-excerpt">支持一维码和 DataMatrix，离线时先存本地队列，联网后补传。</span></button>
+          </div>
+          <article class="reader-pane">
+            <div class="doc">
+              <div class="reader-meta" id="rp-meta"><span class="id-mark" data-id="1"></span>行业资讯 · 2 小时前</div>
+              <h1 class="h2" id="rp-title">冷链仓储温控记录要求（征求意见稿）</h1>
+              <div class="row"><span class="badge">摘录</span><span class="text-3 small">原文开头几段，没有经过模型处理</span></div>
+              <p id="rp-body">冷库温度至少每 30 分钟记录一次，记录保存不少于两年；超出范围要在 1 小时内留下原因说明。征求意见到本月 20 日，正式稿预计明年一季度执行。</p>
+              <div class="row wrap">
+                <button class="btn btn-sm" type="button" data-todo="存到资料的「待整理」，带上原文和摘录。"><svg class="i"><use href="#i-layers"/></svg>存到资料</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-todo="关联后会出现在项目「概要」的相关雷达里。"><svg class="i"><use href="#i-folder-kanban"/></svg>关联到项目</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-todo="在检查器的「网页」里打开原文。"><svg class="i"><use href="#i-external-link"/></svg>打开原文</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 项目列表 /projects ═══ -->
+    <section class="view" data-view="projects" hidden>
+      <div class="view-main">
+        <header class="topbar">
+          <nav class="crumbs" aria-label="位置"><span aria-current="page">项目</span></nav>
+          <div class="seg" role="group" aria-label="范围">
+            <button class="seg-item" type="button" aria-pressed="true">进行中 3</button>
+            <button class="seg-item" type="button" aria-pressed="false" data-todo="包括已完成和归档的项目。">全部 7</button>
+          </div>
+          <span class="grow"></span>
+          <button class="btn btn-primary btn-sm" type="button" data-todo="新建项目：名称、客户、负责人、目标日期。"><svg class="i"><use href="#i-plus"/></svg>新建项目</button>
+        </header>
+        <div class="sheet-main">
+          <div class="page">
+            <table class="table">
+              <thead><tr><th>项目</th><th>健康度</th><th>负责人</th><th class="num">目标日期</th><th>最近更新</th></tr></thead>
+              <tbody>
+                <tr><td><a class="row cell-main" href="#/project"><span class="id-mark" data-id="1"></span>华东物流 · 仓储数字化</a></td><td><span class="status status-ok"><span class="dot"></span>进展正常</span></td><td><span class="row"><span class="avatar avatar-sm" data-id="1">林</span>林舟</span></td><td class="num">12-20</td><td class="text-2">12-02 · 原型 12-05 现场评审</td></tr>
+                <tr><td><a class="row cell-main" href="#/project" data-todo="原型只画了华东物流这一个项目。"><span class="id-mark" data-id="2"></span>星河医疗 · 随访平台</a></td><td><span class="status status-warn"><span class="dot"></span>有风险</span></td><td><span class="row"><span class="avatar avatar-sm" data-id="2">周</span>周敏</span></td><td class="num">12-28</td><td class="text-2">11-30 · 等医院信息科给接口文档</td></tr>
+                <tr><td><a class="row cell-main" href="#/project" data-todo="原型只画了华东物流这一个项目。"><span class="id-mark" data-id="3"></span>远航制造 · 设备点检</a></td><td><span class="status status-ok"><span class="dot"></span>进展正常</span></td><td><span class="row"><span class="avatar avatar-sm" data-id="5">许</span>许嘉</span></td><td class="num">01-15</td><td class="text-2">12-01 · 巡检路线草稿</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 项目一页 /projects/:id ═══ -->
+    <section class="view" data-view="project" hidden>
+      <div class="view-main">
+        <header class="topbar">
+          <nav class="crumbs" aria-label="位置"><a href="#/projects">项目</a><span class="sep">/</span><span aria-current="page">华东物流 · 仓储数字化</span></nav>
+          <span class="status status-ok"><span class="dot"></span>进展正常</span>
+          <span class="grow"></span>
+          <span class="row text-2 small"><span class="avatar avatar-sm" data-id="1">林</span>林舟 · 目标 12-20</span>
+          <button class="btn btn-primary btn-sm" type="button" data-todo="写更新：健康度和正文；勾选「发布给客户」后，先看客户预览再发。">发布项目更新</button>
+          <button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="更多" data-tip="更多" data-todo="项目设置、成员、AI 策略、调用记录、归档。"><svg class="i"><use href="#i-ellipsis"/></svg></button>
+        </header>
+        <div class="sheet-main" id="project-scroll">
+          <nav class="anchors" aria-label="分区">
+            <div class="tabs">
+              <a class="tab" href="#p-overview" aria-current="location">概要</a>
+              <a class="tab" href="#p-progress">进度</a>
+              <a class="tab" href="#p-reqs">需求</a>
+              <a class="tab" href="#p-tasks">任务与会话</a>
+              <a class="tab" href="#p-delivery">交付</a>
+              <a class="tab" href="#p-materials">资料与讨论</a>
+            </div>
+          </nav>
+          <div class="page page-narrow">
+            <section class="block" id="p-overview">
+              <h1 class="page-title">华东物流 · 仓储数字化</h1>
+              <div class="row wrap text-2 small">客户 华东物流（上海仓）<span class="text-3">·</span>周期 11-18 至 12-20<span class="text-3">·</span>门户可见</div>
+              <div class="doc">
+                <p><strong>目标</strong>　把入库从纸单加 Excel 改成扫码收货，收货差异当天闭环。</p>
+                <p><strong>范围</strong>　收货、质检、上架三段；出库和盘点放到二期。</p>
+                <p><strong>现在</strong>　原型评审。12-05 和仓库主管在现场走一遍。</p>
+              </div>
+              <div class="section-label">相关雷达</div>
+              <div>
+                <a class="ref" href="#/radar"><svg class="i"><use href="#i-rss"/></svg><span class="truncate">冷链仓储温控记录要求（征求意见稿）</span><span class="text-3">2 小时前</span></a>
+                <a class="ref" href="#/radar"><svg class="i"><use href="#i-rss"/></svg><span class="truncate">一家区域物流公司上线箱式穿梭车仓</span><span class="text-3">5 小时前</span></a>
+                <a class="ref" href="#/radar"><svg class="i"><use href="#i-rss"/></svg><span class="truncate">一个收货扫码打印的开源实现</span><span class="text-3">3 天前</span></a>
+              </div>
+            </section>
+
+            <section class="block" id="p-progress">
+              <div class="block-head"><h2 class="h3">进度</h2></div>
+              <div class="steps">
+                <div class="step is-done"><span class="step-mark"><svg class="i"><use href="#i-check"/></svg></span>调研</div><div class="step-line is-done"></div>
+                <div class="step is-done"><span class="step-mark"><svg class="i"><use href="#i-check"/></svg></span>需求确认</div><div class="step-line is-done"></div>
+                <div class="step" aria-current="step"><span class="step-mark">3</span>原型评审</div><div class="step-line"></div>
+                <div class="step"><span class="step-mark">4</span>联调</div><div class="step-line"></div>
+                <div class="step"><span class="step-mark">5</span>验收</div>
+              </div>
+              <article class="card">
+                <div class="card-body stack">
+                  <div class="update-head"><span class="avatar avatar-sm" data-id="1">林</span><b>林舟</b><span class="text-3">12-02 18:30</span><span class="status status-ok"><span class="dot"></span>进展正常</span><span class="grow"></span><span class="badge badge-outline"><svg class="i i-sm"><use href="#i-globe"/></svg>已发布给客户</span></div>
+                  <div class="prose"><p>收货、质检两段的需求已经和仓库主管确认（R-12、R-14）。上架规则还差库位编码表，客户答应周四前给。原型 12-05 现场评审。</p></div>
+                </div>
+                <div class="card-foot"><button class="btn btn-ghost btn-sm" type="button" data-todo="按客户的权限渲染一遍，和门户里看到的一样。"><svg class="i"><use href="#i-eye"/></svg>预览客户看到的样子</button><span class="grow"></span><span class="text-3 small">客户已读 2 人</span></div>
+              </article>
+            </section>
+
+            <section class="block" id="p-reqs">
+              <div class="block-head"><h2 class="h3">需求</h2><span class="count">9</span></div>
+              <table class="table">
+                <thead><tr><th>编号</th><th>需求</th><th>状态</th><th>来源</th><th class="num">会话</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono text-2">R-12</td><td class="cell-main">收货差异当天闭环</td><td><span class="badge badge-ok">客户已确认 · v3</span></td><td class="text-2">现场录音 12-02</td><td class="num">2</td></tr>
+                  <tr><td class="mono text-2">R-14</td><td class="cell-main">质检抽样按供应商分级</td><td><span class="badge badge-ok">客户已确认 · v2</span></td><td class="text-2">入库SOP_v3.pdf</td><td class="num">1</td></tr>
+                  <tr><td class="mono text-2">R-15</td><td class="cell-main">上架按库位编码推荐</td><td><span class="badge badge-warn">等客户资料</span></td><td class="text-2">访谈纪要 11-28</td><td class="num">0</td></tr>
+                  <tr><td class="mono text-2">R-17</td><td class="cell-main">收货单扫码打印</td><td><span class="badge">草稿</span></td><td class="text-2">随手记 12-03</td><td class="num">0</td></tr>
+                </tbody>
+              </table>
+              <details class="toolgroup">
+                <summary><svg class="i"><use href="#i-git-compare"/></svg>范围变更 1 条 · 出库扫码移到二期（客户已同意）<svg class="i"><use href="#i-chevron-right"/></svg></summary>
+                <div class="toolgroup-list text-2 small"><p>11-29 客户在门户确认：出库扫码移到二期，本期验收不含出库。</p></div>
+              </details>
+            </section>
+
+            <section class="block" id="p-tasks">
+              <div class="block-head"><h2 class="h3">任务与会话</h2><span class="grow"></span>
+                <div class="seg" role="group" aria-label="视图"><button class="seg-item" type="button" aria-pressed="true">列表</button><button class="seg-item" type="button" aria-pressed="false" data-todo="看板视图：按状态分列，拖动改状态。">看板</button></div>
+              </div>
+              <div class="list">
+                <div class="list-row"><span class="status status-info"><span class="dot"></span></span><div class="grow"><div class="list-title">需求拆解与确认</div><div class="list-desc">进行中 · 林舟</div></div><a class="row small text-2" href="#/session"><span class="tool-tag">C</span>梳理入库流程需求</a></div>
+                <div class="list-row"><span class="status status-info"><span class="dot"></span></span><div class="grow"><div class="list-title">收货差异接口联调</div><div class="list-desc">进行中 · 许嘉</div></div><a class="row small text-2" href="#" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="tool-tag">X</span>收货差异接口联调</a></div>
+                <div class="list-row"><span class="status"><span class="dot"></span></span><div class="grow"><div class="list-title">质检抽样规则配置</div><div class="list-desc">待开始 · 周敏</div></div><button class="btn btn-ghost btn-sm" type="button" data-todo="从任务开会话：带上任务描述和关联需求，CLI 和工作区沿用项目最近的。"><svg class="i"><use href="#i-plus"/></svg>从任务开会话</button></div>
+                <div class="list-row"><span class="status status-ok"><span class="dot"></span></span><div class="grow"><div class="list-title">现场调研</div><div class="list-desc">已完成 · 林舟</div></div><a class="row small text-2" href="#" data-todo="原型只画了「梳理入库流程需求」这一个会话。"><span class="tool-tag">P</span>现场访谈纪要整理</a></div>
+              </div>
+            </section>
+
+            <section class="block" id="p-delivery">
+              <div class="block-head"><h2 class="h3">交付</h2></div>
+              <div class="list">
+                <div class="list-row"><svg class="i"><use href="#i-package"/></svg><div class="grow"><div class="list-title">原型 v0.3</div><div class="list-desc">固定版本 12-01 · 14 个页面和说明</div></div><span class="status status-warn"><span class="dot"></span>待验收</span></div>
+                <div class="list-row"><svg class="i"><use href="#i-package"/></svg><div class="grow"><div class="list-title">需求说明书 v2</div><div class="list-desc">固定版本 11-29</div></div><span class="status status-ok"><span class="dot"></span>客户已验收</span></div>
+              </div>
+            </section>
+
+            <section class="block" id="p-materials">
+              <div class="block-head"><h2 class="h3">资料与讨论</h2></div>
+              <div class="list">
+                <div class="list-row"><svg class="i"><use href="#i-file-text"/></svg><div class="grow"><div class="list-title">入库SOP_v3.pdf</div><div class="list-desc">AI 候选 2 条待审阅</div></div><button class="btn btn-sm" type="button" data-todo="审阅：原文和候选并排，逐条采用或退回。">去审阅</button></div>
+                <div class="list-row"><svg class="i"><use href="#i-inbox"/></svg><div class="grow"><div class="list-title">向客户要：库位编码表</div><div class="list-desc">12-05 截止 · 已发到门户</div></div><span class="status status-warn"><span class="dot"></span>等客户上传</span></div>
+                <div class="list-row"><svg class="i"><use href="#i-message-square"/></svg><div class="grow"><div class="list-title">讨论：上架是否允许混放</div><div class="list-desc">3 条回复 · 客户可见</div></div><span class="unread-dot" aria-label="有未读"></span></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ 采集与浮层：状态板（只在原型里） ═══ -->
+    <section class="view" data-view="capture" hidden>
+      <div class="view-main">
+        <header class="topbar">
+          <nav class="crumbs" aria-label="位置"><span aria-current="page">采集与浮层</span></nav>
+          <span class="badge">只在原型里</span>
+          <span class="grow"></span>
+          <span class="text-3 small">这些浮在所有页面上，不是页面</span>
+        </header>
+        <div class="sheet-main">
+          <div class="page">
+            <div class="board">
+              <figure class="is-wide">
+                <div class="specimen" inert>
+                  <div class="titlebar is-over">
+                    <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <div class="titlebar-start"><span class="btn btn-ghost btn-icon btn-sm"><svg class="i"><use href="#i-panel-left"/></svg></span><span class="drop-hint"><svg class="i"><use href="#i-arrow-down-to-line"/></svg>松开，存到「待整理」</span></div>
+                    <div class="capsule"><span class="capsule-btn" data-cap="mac"><svg class="i"><use href="#i-mic"/></svg>录音</span><span class="capsule-sep" data-cap="mac"></span><span class="capsule-btn" data-cap="mac"><svg class="i"><use href="#i-monitor"/></svg>录屏</span><span class="capsule-sep" data-cap="mac"></span><span class="capsule-btn"><svg class="i"><use href="#i-square-pen"/></svg>随手记</span></div>
+                    <div class="titlebar-end"><span class="btn btn-ghost btn-sm"><svg class="i"><use href="#i-search"/></svg><span class="kbd">⌘K</span></span></div>
+                  </div>
+                </div>
+                <figcaption><b class="h4">标题栏 · 拖着文件进窗口时</b><span class="hint">整条标题栏都是投递区，变成浅靛蓝。松手后回执从胶囊下方垂下，每个文件一行，排队处理，不丢；拖到输入框上则是附件。</span></figcaption>
+              </figure>
+
+              <figure>
+                <div class="specimen" inert>
+                  <div class="capsule"><span class="capsule-btn"><svg class="i"><use href="#i-mic"/></svg>录音</span><span class="capsule-sep"></span><span class="capsule-btn"><svg class="i"><use href="#i-monitor"/></svg>录屏</span><span class="capsule-sep"></span><span class="capsule-btn"><svg class="i"><use href="#i-square-pen"/></svg>随手记</span></div>
+                  <div class="capsule is-recording"><div class="rec"><span class="rec-dot"></span><span class="rec-label">录音</span><span class="rec-time">46:12</span><span class="meter"><i></i><i></i><i></i><i></i><i></i></span><span class="btn btn-ghost btn-sm"><svg class="i"><use href="#i-flag"/></svg>重点 2</span><span class="btn btn-ghost btn-sm btn-icon"><svg class="i"><use href="#i-pause"/></svg></span><span class="btn btn-ghost btn-sm"><svg class="i"><use href="#i-square"/></svg>停止</span></div></div>
+                  <div class="capsule is-recording is-paused"><div class="rec"><span class="rec-dot"></span><span class="rec-label">已暂停</span><span class="rec-time">46:12</span><span class="meter"><i></i><i></i><i></i><i></i><i></i></span><span class="btn btn-ghost btn-sm"><svg class="i"><use href="#i-flag"/></svg>重点 2</span><span class="btn btn-ghost btn-sm btn-icon"><svg class="i"><use href="#i-play"/></svg></span><span class="btn btn-ghost btn-sm"><svg class="i"><use href="#i-square"/></svg>停止</span></div></div>
+                </div>
+                <figcaption><b class="h4">采集胶囊 · 平时、录音中、暂停</b><span class="hint">平时不涂红。录音时伸展成控制条：呼吸红点、计时、实时电平。这是整套界面唯一持续在动的地方。</span></figcaption>
+              </figure>
+
+              <figure>
+                <div class="specimen" inert>
+                  <div class="menubar"><span class="is-rec"><span class="rec-dot"></span>46:12</span><span>周三 10:42</span></div>
+                  <div class="menu">
+                    <div class="menu-label">录音中 · 华东物流 · 仓储数字化</div>
+                    <span class="menu-item"><svg class="i"><use href="#i-flag"/></svg>标记重点<span class="kbd">⌥⌘M</span></span>
+                    <span class="menu-item"><svg class="i"><use href="#i-pause"/></svg>暂停<span class="kbd">⌥⌘R</span></span>
+                    <span class="menu-item"><svg class="i"><use href="#i-square"/></svg>停止并保存</span>
+                    <div class="menu-sep"></div>
+                    <span class="menu-item"><svg class="i"><use href="#i-square-pen"/></svg>随手记<span class="kbd">⌥⌘N</span></span>
+                    <span class="menu-item"><svg class="i"><use href="#i-monitor"/></svg>录屏…<span class="kbd">⌥⌘S</span></span>
+                    <div class="menu-sep"></div>
+                    <div class="menu-label">最近</div>
+                    <span class="menu-item"><svg class="i"><use href="#i-audio-lines"/></svg>现场录音 12-02<span class="text-3">已同步</span></span>
+                    <span class="menu-item is-danger"><svg class="i"><use href="#i-alert"/></svg>库位编码表_草稿.xlsx<span class="text-3">重试</span></span>
+                  </div>
+                </div>
+                <figcaption><b class="h4">Mac 菜单栏</b><span class="hint">系统菜单，外观跟随 macOS；这里只看内容和顺序。主窗口关了也能录、能记。</span></figcaption>
+              </figure>
+
+              <figure>
+                <div class="specimen" inert>
+                  <div class="float-panel">
+                    <textarea aria-label="随手记示例" readonly>B 区 Wi-Fi 很弱，扫码枪要能离线先存，联网后补传。
+问一下：差异单要不要拍照？</textarea>
+                    <div class="float-panel-foot">
+                      <label class="option"><input type="checkbox" class="check" checked>关联本次录音</label>
+                      <span class="grow"></span>
+                      <span>草稿</span><span class="save-state" data-state="savedLocal"><svg class="i"><use href="#i-check"/></svg>已存本机</span>
+                    </div>
+                  </div>
+                </div>
+                <figcaption><b class="h4">随手记 · 悬浮面板</b><span class="hint">Mac 上是原生面板，盖在当前应用上，不把主窗口叫出来。Enter 保存，⌘Enter 换行，Esc 收起；草稿实时落盘。</span></figcaption>
+              </figure>
+
+              <figure>
+                <div class="specimen" inert>
+                  <div class="float-panel">
+                    <b>收到 7 个文件 · 存到「待整理」</b>
+                    <div class="receipts">
+                      <div class="receipt"><svg class="i"><use href="#i-file-text"/></svg><span class="truncate">收货差异记录_11月.pdf</span><span class="save-state" data-state="accepted">已收到</span></div>
+                      <div class="receipt"><svg class="i"><use href="#i-image"/></svg><span class="truncate">现场照片_B区.heic</span><span class="save-state" data-state="saving">保存中</span></div>
+                      <div class="receipt"><svg class="i"><use href="#i-image"/></svg><span class="truncate">库位照片_03.jpg</span><span class="save-state" data-state="savedLocal"><svg class="i"><use href="#i-check"/></svg>已存本机</span></div>
+                      <div class="receipt"><svg class="i"><use href="#i-audio-lines"/></svg><span class="truncate">访谈录音_补录.m4a</span><span class="save-state" data-state="syncing"><svg class="i"><use href="#i-cloud"/></svg>同步中</span></div>
+                      <div class="receipt"><svg class="i"><use href="#i-file-spreadsheet"/></svg><span class="truncate">供应商分级名单.xlsx</span><span class="save-state" data-state="synced"><svg class="i"><use href="#i-cloud-check"/></svg>已同步</span></div>
+                      <div class="receipt"><svg class="i"><use href="#i-file-spreadsheet"/></svg><span class="truncate">库位编码表_草稿.xlsx</span><span class="save-state" data-state="failed"><svg class="i"><use href="#i-alert"/></svg>保存失败 · 重试</span></div>
+                      <div class="receipt"><svg class="i"><use href="#i-file"/></svg><span class="truncate">旧系统导出.zip</span><span class="save-state" data-state="unknown"><svg class="i"><use href="#i-help"/></svg>状态未知 · 查看</span></div>
+                    </div>
+                  </div>
+                </div>
+                <figcaption><b class="h4">投递回执 · 七种说法</b><span class="hint">前后端共用同一组状态。"已存本机"之前不出现任何成功字样；失败的只重试那一个。</span></figcaption>
+              </figure>
+
+              <figure>
+                <div class="specimen" inert>
+                  <div class="float-panel">
+                    <div class="row"><b class="grow">录音已存本机（46:12 · 2 处重点）</b><span class="save-state" data-state="syncing"><svg class="i"><use href="#i-cloud"/></svg>同步中</span></div>
+                    <div class="row"><span class="grow text-2">归到哪个项目？</span><span class="btn btn-ghost btn-sm">稍后整理</span></div>
+                    <div class="row wrap">
+                      <span class="btn btn-sm"><span class="id-mark" data-id="1"></span>华东物流 · 仓储数字化</span>
+                      <span class="btn btn-sm"><span class="id-mark" data-id="2"></span>星河医疗 · 随访平台</span>
+                      <span class="btn btn-ghost btn-sm"><svg class="i"><use href="#i-search"/></svg>其他项目</span>
+                    </div>
+                  </div>
+                </div>
+                <figcaption><b class="h4">停止录制后 · 归到项目</b><span class="hint">整次录制只问一次，和随手记、投递回执一样从胶囊下方出现，只在发起录制的那个窗口；窗口关了就进「待整理」。选了项目给 6 秒撤销。</span></figcaption>
+              </figure>
+
+              <figure>
+                <div class="specimen" inert>
+                  <div class="dialog" role="presentation">
+                    <div class="dialog-head">
+                      <div class="dialog-title">让 Claude Code 在 hd-wms 里完全访问？</div>
+                      <p class="dialog-desc">完全访问时，它不再逐条询问，就能读写 ~/work/hd-wms 里的文件、运行命令，也能删除文件。只对 Claude Code 和这个文件夹生效。</p>
+                    </div>
+                    <div class="dialog-body"><p class="hint">以后可以在 设置 › CLI 与模型 里收回。</p></div>
+                    <div class="dialog-foot"><span class="btn btn-ghost">不允许</span><span class="btn">只允许这一次</span><span class="btn btn-primary">允许并记住</span></div>
+                  </div>
+                </div>
+                <figcaption><b class="h4">第一次完全访问 · Mac 原生确认</b><span class="hint">由原生窗口弹出，网页没法替你点同意。同一个 CLI 加同一个文件夹只问一次。</span></figcaption>
+              </figure>
+
+              <figure>
+                <div class="specimen" inert>
+                  <div class="menu">
+                    <div class="menu-label">模型 · 读自 ~/.claude/settings.json</div>
+                    <span class="menu-item"><svg class="i"><use href="#i-check"/></svg>跟随 CLI<span class="text-3">Opus 5.5</span></span>
+                    <span class="menu-item"><span class="i"></span>Opus 5.5</span>
+                    <span class="menu-item"><span class="i"></span>Sonnet 5.5</span>
+                    <div class="menu-sep"></div>
+                    <div class="menu-label">强度</div>
+                    <div class="seg"><span class="seg-item">低</span><span class="seg-item">中</span><span class="seg-item" aria-pressed="true">高</span><span class="seg-item">最高</span></div>
+                    <div class="menu-sep"></div>
+                    <div class="menu-label">本轮实际 · Opus 5.5 · 强度 高（CLI 回报）</div>
+                  </div>
+                </div>
+                <figcaption><b class="h4">模型与强度</b><span class="hint">三种说法：跟随 CLI（写明来源文件）、本会话指定、本轮实际（CLI 回报）。读不到就只写"跟随 CLI"，不猜。</span></figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ═══ 浮层：采集托盘（随手记、回执、归项目，从胶囊下方垂下）、⌘K、模型菜单、原型菜单、右下角提示 ═══ -->
+<div class="tray" id="tray">
+<div class="float-panel quicknote" id="quicknote" role="dialog" aria-label="随手记" hidden>
+  <textarea id="qn-text" rows="3" aria-label="随手记内容" placeholder="记一句。Enter 保存，⌘Enter 换行，Esc 收起"></textarea>
+  <div class="float-panel-foot">
+    <label class="option" id="qn-link" hidden><input type="checkbox" class="check" checked>关联本次录音</label>
+    <span class="grow">存到「待整理」</span>
+    <span id="qn-draft" hidden>草稿 <span class="save-state" id="qn-state" data-state="savedLocal"><svg class="i"><use href="#i-check"/></svg>已存本机</span></span>
+  </div>
+</div>
+</div>
+
+<dialog class="cmdk" id="cmdk" aria-label="搜索和命令">
+  <label class="cmdk-input"><svg class="i"><use href="#i-search"/></svg><input id="cmdk-input" type="search" autocomplete="off" aria-label="搜索和命令" placeholder="搜索项目、资料、会话，或输入一个动作"></label>
+  <div class="cmdk-list" id="cmdk-list">
+    <div class="menu-label">动作</div>
+    <button class="menu-item" type="button" data-run="note"><svg class="i"><use href="#i-square-pen"/></svg>随手记<span class="kbd">⌥⌘N</span></button>
+    <button class="menu-item" type="button" data-run="rec" data-cap="mac"><svg class="i"><use href="#i-mic"/></svg>开始录音<span class="kbd">⌥⌘R</span></button>
+    <button class="menu-item" type="button" data-run="screen" data-cap="mac"><svg class="i"><use href="#i-monitor"/></svg>开始录屏<span class="kbd">⌥⌘S</span></button>
+    <button class="menu-item" type="button" data-todo="新会话沿用当前项目，以及这个项目最近用的 CLI 和工作区。"><svg class="i"><use href="#i-plus"/></svg>新会话<span class="kbd">⌘N</span></button>
+    <button class="menu-item" type="button" data-run="theme"><svg class="i"><use href="#i-moon"/></svg>切换深浅色</button>
+    <div class="menu-label">项目</div>
+    <button class="menu-item" type="button" data-go="project" data-keys="项目"><span class="id-mark" data-id="1"></span>华东物流 · 仓储数字化<span class="text-3">进展正常</span></button>
+    <button class="menu-item" type="button" data-keys="项目" data-todo="原型只画了华东物流这一个项目。"><span class="id-mark" data-id="2"></span>星河医疗 · 随访平台<span class="text-3">有风险</span></button>
+    <div class="menu-label">会话</div>
+    <button class="menu-item" type="button" data-go="session"><span class="tool-tag">C</span>梳理入库流程需求<span class="text-3">等你确认</span></button>
+    <div class="menu-label">资料</div>
+    <button class="menu-item" type="button" data-go="materials"><svg class="i"><use href="#i-audio-lines"/></svg>仓库主管访谈 · 入库现场<span class="text-3">录音</span></button>
+    <button class="menu-item" type="button" data-go="materials"><svg class="i"><use href="#i-file-text"/></svg>入库SOP_v3.pdf<span class="text-3">PDF</span></button>
+  </div>
+  <div class="empty" id="cmdk-empty" hidden><p class="empty-desc">没有找到。按 Enter 在全部结果里搜。</p></div>
+  <div class="cmdk-foot"><span><span class="kbd">↑</span><span class="kbd">↓</span>选择</span><span><span class="kbd">↩</span>打开</span><span><span class="kbd">esc</span>关闭</span></div>
+</dialog>
+
+<div class="menu" id="model-menu" popover role="menu" aria-label="模型与强度">
+  <div class="menu-label">模型 · 读自 ~/.claude/settings.json</div>
+  <button class="menu-item" type="button" role="menuitemradio" aria-checked="true" data-model="cli"><svg class="i"><use href="#i-check"/></svg>跟随 CLI<span class="text-3">Opus 5.5</span></button>
+  <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-model="Opus 5.5"><span class="i"></span>Opus 5.5</button>
+  <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-model="Sonnet 5.5"><span class="i"></span>Sonnet 5.5</button>
+  <button class="menu-item" type="button" role="menuitemradio" aria-checked="false" data-model="Haiku 5.5"><span class="i"></span>Haiku 5.5</button>
+  <div class="menu-sep"></div>
+  <div class="menu-label">强度</div>
+  <div class="seg" role="group" aria-label="强度">
+    <button class="seg-item" type="button" data-effort aria-pressed="false">低</button>
+    <button class="seg-item" type="button" data-effort aria-pressed="false">中</button>
+    <button class="seg-item" type="button" data-effort aria-pressed="true">高</button>
+    <button class="seg-item" type="button" data-effort aria-pressed="false">最高</button>
+  </div>
+  <div class="menu-sep"></div>
+  <div class="menu-label">本轮实际 · Opus 5.5 · 强度 高（CLI 回报）</div>
+</div>
+
+<div class="menu" id="proto-menu" popover aria-label="原型">
+  <div class="menu-label">关键界面</div>
+  <button class="menu-item" type="button" data-go="session"><svg class="i"><use href="#i-message-square"/></svg>会话</button>
+  <button class="menu-item" type="button" data-go="home"><svg class="i"><use href="#i-home"/></svg>我的工作</button>
+  <button class="menu-item" type="button" data-go="materials"><svg class="i"><use href="#i-layers"/></svg>资料</button>
+  <button class="menu-item" type="button" data-go="radar"><svg class="i"><use href="#i-rss"/></svg>雷达</button>
+  <button class="menu-item" type="button" data-go="project"><svg class="i"><use href="#i-folder-kanban"/></svg>项目一页</button>
+  <button class="menu-item" type="button" data-go="capture"><svg class="i"><use href="#i-layout-grid"/></svg>采集与浮层（状态板）</button>
+  <div class="menu-sep"></div>
+  <div class="menu-label">外观</div>
+  <div class="seg" role="group" aria-label="外观">
+    <button class="seg-item" type="button" data-theme-set="system" aria-pressed="true">跟随系统</button>
+    <button class="seg-item" type="button" data-theme-set="light" aria-pressed="false">浅色</button>
+    <button class="seg-item" type="button" data-theme-set="dark" aria-pressed="false">深色</button>
+  </div>
+  <div class="menu-label">平台</div>
+  <div class="seg" role="group" aria-label="平台">
+    <button class="seg-item" type="button" data-platform-set="mac" aria-pressed="true">Mac 应用</button>
+    <button class="seg-item" type="button" data-platform-set="web" aria-pressed="false">内部网页</button>
+  </div>
+  <div class="menu-sep"></div>
+  <button class="menu-item" type="button" data-run="drop"><svg class="i"><use href="#i-arrow-down-to-line"/></svg>模拟拖入 3 个文件</button>
+  <button class="menu-item" type="button" data-run="rec" data-cap="mac"><svg class="i"><use href="#i-mic"/></svg>模拟录音<span class="kbd">⌥⌘R</span></button>
+  <div class="menu-label">也可以直接把文件拖进窗口，不会上传</div>
+</div>
+
+<div class="toaster" id="toaster" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const ic = (n, c = '') => `<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
+  const root = document.documentElement;
+  const app = $('#app');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const narrow = () => matchMedia('(max-width: 860px)').matches;
+  const later = (fn, ms) => setTimeout(fn, reduce ? 0 : ms);
+
+  /* ── 静态数据：波形、电平、进度（动态值用变量，不写行内样式值） ── */
+  const seeded = (seed) => { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
+  $$('.wave').forEach((w) => {
+    const rnd = seeded(+w.dataset.seed || 3);
+    const marks = (w.dataset.marks || '').split(',').filter(Boolean).map(Number);
+    for (let i = 0; i < 56; i++) {
+      const b = document.createElement('i');
+      if (marks.includes(i)) b.className = 'is-mark';
+      b.style.setProperty('--level', (0.16 + rnd() * 0.84).toFixed(2));
+      w.append(b);
+    }
+  });
+  $$('.specimen .meter').forEach((m, k) => { const rnd = seeded(11 + k); [...m.children].forEach((b) => b.style.setProperty('--level', (0.3 + rnd() * 0.7).toFixed(2))); });
+  $$('[data-pct]').forEach((p) => p.style.setProperty('--pct', `${p.dataset.pct}%`));
+
+  /* ── 页面切换：#/session、#/home …… ── */
+  const NAV = { session: '#row-main', home: '[data-nav="home"]', materials: '[data-nav="materials"]', radar: '[data-nav="radar"]', projects: '[data-nav="projects"]', project: '[data-nav="projects"]' };
+  function go(view) {
+    if (!$(`.view[data-view="${view}"]`)) view = 'session';
+    $$('.view').forEach((v) => { v.hidden = v.dataset.view !== view; });
+    if (narrow()) setSidebar(false);
+    $$('.sidebar [aria-current="page"]').forEach((a) => a.removeAttribute('aria-current'));
+    if (NAV[view]) $(NAV[view]).setAttribute('aria-current', 'page');
+  }
+  addEventListener('hashchange', () => { if (location.hash.startsWith('#/')) go(location.hash.slice(2)); });
+
+  /* ── 轻提示与回执 ── */
+  const toaster = $('#toaster');
+  function leave(el) { if (!el.isConnected || el.classList.contains('is-leaving')) return; el.classList.add('is-leaving'); setTimeout(() => el.remove(), 180); }
+  function toast(title, desc = '', ms = 4200) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.setAttribute('role', 'status');
+    el.innerHTML = `${ic('info')}<div class="grow"><div class="toast-title"></div><div class="toast-desc"></div></div>`;
+    el.querySelector('.toast-title').textContent = title;
+    el.querySelector('.toast-desc').textContent = desc;
+    toaster.append(el);
+    setTimeout(() => leave(el), ms);
+  }
+  const RECEIPT = { accepted: ['', '已收到'], saving: ['', '保存中'], savedLocal: ['check', '已存本机'], syncing: ['cloud', '同步中'], synced: ['cloud-check', '已同步'], failed: ['alert', '保存失败 · 重试'], unknown: ['help', '状态未知 · 查看'] };
+  function setState(el, s) {
+    const actionable = s === 'failed' || s === 'unknown';
+    if (actionable !== (el.tagName === 'BUTTON')) {
+      const n = document.createElement(actionable ? 'button' : 'span');
+      n.className = 'save-state';
+      if (actionable) n.type = 'button';
+      el.replaceWith(n);
+      el = n;
+    }
+    const [i, label] = RECEIPT[s];
+    el.dataset.state = s;
+    el.innerHTML = (i ? ic(i) : '') + label;
+    return el;
+  }
+  const OK_PLAN = (d = 0) => [[d, 'accepted'], [d + 300, 'saving'], [d + 900, 'savedLocal'], [d + 1500, 'syncing'], [d + 2600, 'synced']];
+  const RETRY_PLAN = [[0, 'saving'], [700, 'savedLocal'], [1300, 'syncing'], [2300, 'synced']];
+  const tray = $('#tray');
+  function panel(title) {
+    const el = document.createElement('div');
+    el.className = 'float-panel';
+    el.setAttribute('role', 'status');
+    el.innerHTML = `<div class="row"><b class="grow"></b><button class="btn btn-ghost btn-icon btn-sm" type="button" aria-label="收起">${ic('x')}</button></div>`;
+    el.querySelector('b').textContent = title;
+    el.querySelector('button').addEventListener('click', () => leave(el));
+    tray.append(el);
+    return el;
+  }
+  function play(row, plan) {
+    plan.forEach(([ms, s]) => later(() => {
+      const st = setState(row.querySelector('.save-state'), s);
+      if (s === 'failed') st.addEventListener('click', () => play(row, RETRY_PLAN));
+      const p = row.closest('.float-panel');
+      if (p && !p.dataset.keep && $$('.save-state', p).every((x) => x.dataset.state === 'synced')) setTimeout(() => leave(p), 3000);
+    }, ms));
+  }
+  function receiptRow(p, name, kind, plan) {
+    let list = p.querySelector('.receipts');
+    if (!list) { list = document.createElement('div'); list.className = 'receipts'; p.append(list); }
+    const row = document.createElement('div');
+    row.className = 'receipt';
+    row.innerHTML = `${ic(kind)}<span class="truncate"></span><span class="save-state"></span>`;
+    row.querySelector('.truncate').textContent = name;
+    list.append(row);
+    play(row, plan);
+  }
+
+  /* ── 拖入：整个窗口都接，标题栏亮起；拖到输入框上算附件 ── */
+  const KIND = (n) => /\.(pdf|docx?|md|txt|pages)$/i.test(n) ? 'file-text' : /\.(xlsx?|csv|numbers)$/i.test(n) ? 'file-spreadsheet' : /\.(png|jpe?g|heic|gif|webp)$/i.test(n) ? 'image' : /\.(m4a|mp3|wav|aac)$/i.test(n) ? 'audio-lines' : /\.(mp4|mov|webm)$/i.test(n) ? 'video' : 'file';
+  function intake(names, simulated = false) {
+    const p = panel(`收到 ${names.length} 个文件 · 存到「待整理」`);
+    names.forEach((n, i) => receiptRow(p, n, KIND(n), simulated && /xlsx$/i.test(n) ? [[0, 'accepted'], [400, 'saving'], [1500, 'failed']] : OK_PLAN(i * 260)));
+  }
+  const simulateDrop = () => intake(['收货差异记录_11月.pdf', '库位编码表_草稿.xlsx', '现场照片_B区.jpg'], true);
+  const bar = $('#titlebar');
+  let depth = 0;
+  const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+  addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; bar.classList.add('is-over'); });
+  addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  addEventListener('dragleave', (e) => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) bar.classList.remove('is-over'); });
+  addEventListener('drop', (e) => {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    depth = 0;
+    bar.classList.remove('is-over');
+    const names = [...e.dataTransfer.files].map((f) => f.name);
+    if (!names.length) return;
+    const composer = e.target.closest && e.target.closest('.composer');
+    if (composer) {
+      let row = composer.querySelector('.attach-row');
+      if (!row) { row = document.createElement('div'); row.className = 'attach-row'; composer.prepend(row); }
+      names.forEach((n) => { const s = document.createElement('span'); s.className = 'source'; s.innerHTML = ic(KIND(n)); s.append(n); row.append(s); });
+    } else intake(names);
+  });
+
+  /* ── 录音录屏：胶囊伸展、计时、电平；停止后问一次归到哪个项目 ── */
+  const cap = $('#capsule');
+  const recTime = $('#rec-time');
+  const meterBars = $$('#capsule .meter > i');
+  let rec = null;
+  const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  function startRec(kind = 'audio') {
+    if (rec) return;
+    if (root.dataset.platform === 'web') { toast('网页上不能录音录屏', '在 Mac 应用里用标题栏的录音、录屏'); return; }
+    rec = { kind, sec: 0, paused: false, marks: 0, lv: meterBars.map(() => 0.3) };
+    $('#rec-label').textContent = kind === 'screen' ? '录屏' : '录音';
+    recTime.textContent = '00:00';
+    cap.classList.remove('is-paused');
+    cap.classList.add('is-recording');
+    rec.clock = setInterval(() => { if (!rec.paused) recTime.textContent = fmt(++rec.sec); }, 1000);
+    if (!reduce) rec.meter = setInterval(() => {
+      if (rec.paused) return;
+      rec.lv = rec.lv.map((v, i) => v + (0.12 + Math.random() * (i % 2 ? 0.88 : 0.7) - v) * 0.6);
+      meterBars.forEach((b, i) => b.style.setProperty('--level', rec.lv[i].toFixed(2)));
+    }, 90);
+    if (kind === 'screen') toast('Mac 上先出系统的范围选择', '选好窗口或区域才开始录，不会悄悄录全屏');
+  }
+  function pauseRec() {
+    if (!rec) return;
+    rec.paused = !rec.paused;
+    cap.classList.toggle('is-paused', rec.paused);
+    $('#rec-label').textContent = rec.paused ? '已暂停' : rec.kind === 'screen' ? '录屏' : '录音';
+    const b = $('#rec-pause');
+    b.setAttribute('aria-label', rec.paused ? '继续' : '暂停');
+    b.dataset.tip = rec.paused ? '继续' : '暂停';
+    b.innerHTML = ic(rec.paused ? 'play' : 'pause');
+  }
+  function markRec() { if (!rec) return; rec.marks++; $('#rec-mark').innerHTML = `${ic('flag')}重点 ${rec.marks}`; }
+  function stopRec() {
+    if (!rec) return;
+    clearInterval(rec.clock);
+    clearInterval(rec.meter);
+    const r = rec;
+    rec = null;
+    cap.classList.remove('is-recording', 'is-paused');
+    $('#rec-mark').innerHTML = `${ic('flag')}重点`;
+    $('#rec-pause').innerHTML = ic('pause');
+    claim(r);
+  }
+  function claim(r) {
+    const what = r.kind === 'screen' ? '录屏' : '录音';
+    const p = panel(`${what}已存本机（${fmt(r.sec)}${r.marks ? ` · ${r.marks} 处重点` : ''}）`);
+    p.dataset.keep = '1';
+    const head = p.querySelector('.row');
+    const st = document.createElement('span');
+    st.className = 'save-state';
+    head.insertBefore(st, head.lastElementChild);
+    play(head, [[0, 'syncing'], [1600, 'synced']]);
+    const ask = document.createElement('div');
+    ask.className = 'row';
+    ask.innerHTML = '<span class="grow text-2">归到哪个项目？</span><button class="btn btn-ghost btn-sm" type="button" data-later>稍后整理</button>';
+    const row = document.createElement('div');
+    row.className = 'row wrap';
+    row.innerHTML = [['1', '华东物流 · 仓储数字化'], ['2', '星河医疗 · 随访平台']].map(([id, n]) => `<button class="btn btn-sm" type="button" data-claim="${n}"><span class="id-mark" data-id="${id}"></span>${n}</button>`).join('')
+      + `<button class="btn btn-ghost btn-sm" type="button" data-other>${ic('search')}其他项目</button>`;
+    p.append(ask, row);
+    const say = (text, undo = false) => {
+      ask.innerHTML = '<span class="grow text-2"></span>';
+      ask.firstElementChild.textContent = text;
+      if (undo) ask.insertAdjacentHTML('beforeend', `<button class="btn btn-ghost btn-sm" type="button" data-undo>${ic('undo')}撤销</button>`);
+      row.remove();
+    };
+    p.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b || b.closest('.row') === head) return;
+      if (b.hasAttribute('data-other')) { openCmdk('项目'); return; }
+      if (b.hasAttribute('data-undo')) { say('已撤销，放回「待整理」。'); setTimeout(() => leave(p), 2000); return; }
+      if (b.hasAttribute('data-later')) { say('放进了「待整理」，随时可以在资料里归项目。'); setTimeout(() => leave(p), 2600); return; }
+      if (b.dataset.claim) { say(`已归到「${b.dataset.claim}」。`, true); setTimeout(() => leave(p), 6000); }
+    });
+  }
+  $('#cap-audio').addEventListener('click', () => startRec('audio'));
+  $('#cap-screen').addEventListener('click', () => startRec('screen'));
+  $('#rec-pause').addEventListener('click', pauseRec);
+  $('#rec-mark').addEventListener('click', markRec);
+  $('#rec-stop').addEventListener('click', stopRec);
+
+  /* ── 随手记：Enter 保存，⌘Enter 换行，Esc 收起，草稿实时存本机 ── */
+  const note = $('#quicknote');
+  const noteText = $('#qn-text');
+  function openNote() { note.hidden = false; $('#qn-link').hidden = !rec; noteText.focus(); }
+  function closeNote() { note.hidden = true; }
+  $('#cap-note').addEventListener('click', () => (note.hidden ? openNote() : closeNote()));
+  let draftTimer;
+  noteText.addEventListener('input', () => {
+    $('#qn-draft').hidden = !noteText.value;
+    setState($('#qn-state'), 'saving').id = 'qn-state';
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => { setState($('#qn-state'), 'savedLocal').id = 'qn-state'; }, 350);
+  });
+  function saveNote() {
+    const text = noteText.value.trim();
+    closeNote();
+    if (!text) return;
+    noteText.value = '';
+    $('#qn-draft').hidden = true;
+    const p = panel('随手记 · 存到「待整理」');
+    receiptRow(p, text.replace(/\s+/g, ' ').slice(0, 28) + (text.length > 28 ? '…' : ''), 'square-pen', OK_PLAN());
+  }
+  noteText.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeNote(); return; }
+    if (e.key !== 'Enter') return;
+    if (e.metaKey || e.ctrlKey) { e.preventDefault(); noteText.setRangeText('\n', noteText.selectionStart, noteText.selectionEnd, 'end'); return; }
+    if (e.shiftKey) return;
+    e.preventDefault();
+    saveNote();
+  });
+  document.addEventListener('pointerdown', (e) => { if (!note.hidden && !note.contains(e.target) && !e.target.closest('#cap-note')) closeNote(); });
+
+  /* ── 会话：权限请求、运行、停止、发送 ── */
+  let sessionState = 'waiting';
+  const STATE = { waiting: ['status-warn', '等你确认'], running: ['status-live', '运行中'], stopped: ['', '已停止'] };
+  function setSession(s) {
+    sessionState = s;
+    const pill = $('#session-state');
+    const mark = $('#row-main-state');
+    const busy = s === 'waiting' || s === 'running';
+    pill.hidden = s === 'idle';
+    mark.hidden = s === 'idle' || s === 'stopped';
+    if (STATE[s]) {
+      pill.className = `status ${STATE[s][0]}`;
+      pill.lastElementChild.textContent = STATE[s][1];
+      mark.className = `status ${STATE[s][0]}`;
+      mark.setAttribute('aria-label', STATE[s][1]);
+    }
+    $('#stop-btn').hidden = !busy;
+    const send = $('#send-btn');
+    send.className = `btn btn-icon btn-send${busy ? '' : ' btn-primary'}`;
+    send.innerHTML = ic(busy ? 'square' : 'arrow-up');
+    send.setAttribute('aria-label', busy ? '停止这一轮' : '发送');
+    send.dataset.tip = busy ? '停止这一轮' : '发送';
+    $('#session-input').placeholder = busy ? '补充说明会在这一轮结束后发送' : '继续说，或把文件拖到这里';
+  }
+  function metaLine(icon, text) {
+    const line = document.createElement('div');
+    line.className = 'turn-meta';
+    line.innerHTML = ic(icon, 'i-sm');
+    line.append(text);
+    return line;
+  }
+  function reply(after, text) {
+    const p = document.createElement('div');
+    p.className = 'prose';
+    p.innerHTML = '<p></p>';
+    p.firstElementChild.textContent = text;
+    const meta = document.createElement('div');
+    meta.className = 'turn-meta';
+    meta.textContent = '本轮实际 · Opus 5.5 · 强度 高 · FDE 需求拆解官 v3 · CLI 回报';
+    after.after(p, meta);
+    setSession('idle');
+  }
+  function decide(kind) {
+    const ask = $('#ask');
+    if (!ask) return;
+    const line = metaLine(kind === 'deny' ? 'x' : 'check', { allow: '已允许运行 pytest tests/inbound -q（只这一次）', always: '已允许，这个会话里的 pytest 以后不再询问', deny: '你拒绝了运行 pytest tests/inbound -q' }[kind]);
+    ask.replaceWith(line);
+    if (kind === 'deny') { reply(line, '好的，不跑测试。单测已经写好，你可以稍后自己运行 pytest tests/inbound -q。'); return; }
+    setSession('running');
+    const call = document.createElement('div');
+    call.className = 'toolcall';
+    call.innerHTML = '<span class="spin"></span><span>运行 pytest tests/inbound -q</span>';
+    line.after(call);
+    setTimeout(() => {
+      if (sessionState !== 'running') return;
+      call.classList.add('is-done');
+      call.innerHTML = `${ic('check')}<span>运行 pytest tests/inbound -q · 12 项通过 · 4.1 秒</span>`;
+      reply(call, '质检抽样的单测补好了：A 类供应商免检，其余按 5% 抽样；供应商分级名单为空时全部抽检。12 项全部通过，改动在检查器的「差异」里。');
+    }, reduce ? 300 : 1800);
+  }
+  function stopTurn() {
+    if (sessionState !== 'waiting' && sessionState !== 'running') return;
+    const ask = $('#ask');
+    const line = metaLine('square', '这一轮已停止，已经输出的内容保留');
+    if (ask) ask.replaceWith(line);
+    else $('#turn-6-answer').append(line);
+    $$('#turn-6-answer .toolcall:not(.is-done)').forEach((c) => c.remove());
+    setSession('stopped');
+  }
+  const input = $('#session-input');
+  function sendMsg() {
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    const m = document.createElement('div');
+    m.className = 'msg msg-user';
+    m.innerHTML = '<div class="bubble"></div><div class="turn-meta"></div>';
+    m.firstElementChild.textContent = text;
+    const busy = sessionState === 'waiting' || sessionState === 'running';
+    m.lastElementChild.textContent = busy ? '排队中 · 这一轮结束后发送' : '已发送 · 原型不会真的运行';
+    $('#chat .composer-dock').before(m);
+    m.scrollIntoView({ block: 'end' });
+  }
+  $('#ask-allow').addEventListener('click', () => decide('allow'));
+  $('#ask-always').addEventListener('click', () => decide('always'));
+  $('#ask-deny').addEventListener('click', () => decide('deny'));
+  $('#stop-btn').addEventListener('click', stopTurn);
+  $('#send-btn').addEventListener('click', () => (sessionState === 'waiting' || sessionState === 'running' ? stopTurn() : sendMsg()));
+  input.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key !== 'Enter') return;
+    if (e.metaKey || e.ctrlKey) { e.preventDefault(); input.setRangeText('\n', input.selectionStart, input.selectionEnd, 'end'); return; }
+    if (e.shiftKey) return;
+    e.preventDefault();
+    sendMsg();
+  });
+
+  /* ── 模型与强度菜单 ── */
+  $$('#model-menu [data-model]').forEach((b) => b.addEventListener('click', () => {
+    $$('#model-menu [data-model]').forEach((x) => {
+      x.setAttribute('aria-checked', String(x === b));
+      x.firstElementChild.outerHTML = x === b ? ic('check') : '<span class="i"></span>';
+    });
+    const follow = b.dataset.model === 'cli';
+    $('#model-chip').innerHTML = follow ? 'Opus 5.5<span class="text-3">跟随 CLI</span>' : `${b.dataset.model}<span class="text-3">本会话指定</span>`;
+    $('#dd-session-model').textContent = follow ? '没有单独指定' : `${b.dataset.model}（下一轮生效）`;
+    $('#model-menu').hidePopover();
+  }));
+  $$('#model-menu [data-effort]').forEach((b) => b.addEventListener('click', () => {
+    $$('#model-menu [data-effort]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    $('#effort-chip').textContent = `强度 ${b.textContent}`;
+  }));
+
+  /* ── 检查器：⌥⌘I；引用编号点开"证据" ── */
+  const insp = $('#inspector');
+  function toggleInspector(force) {
+    const open = typeof force === 'boolean' ? force : insp.hidden;
+    insp.hidden = !open;
+    $$('[data-toggle-inspector][aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', String(open)));
+  }
+  $$('[data-toggle-inspector]').forEach((b) => b.addEventListener('click', () => toggleInspector()));
+  function showTab(name) {
+    $$('.inspector-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    $$('#inspector [data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== name; });
+    toggleInspector(true);
+  }
+  $$('.inspector-tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
+  $$('.cite').forEach((c) => c.addEventListener('click', () => {
+    showTab('evidence');
+    const ev = $(`#ev-${c.dataset.ev}`);
+    $$('.evidence').forEach((x) => x.classList.toggle('is-focus', x === ev));
+    ev.scrollIntoView({ block: 'nearest' });
+  }));
+
+  /* ── 侧栏：⌘\ 收起；窄窗口里打开时浮在内容上，点别处收起；项目组折叠 ── */
+  function setSidebar(open) {
+    app.dataset.sidebar = open ? 'open' : 'closed';
+    const b = $('#toggle-sidebar');
+    b.setAttribute('aria-label', open ? '收起侧栏' : '展开侧栏');
+    b.dataset.tip = `${open ? '收起' : '展开'}侧栏 ⌘\\`;
+  }
+  const toggleSidebar = () => setSidebar(app.dataset.sidebar === 'closed');
+  $('#toggle-sidebar').addEventListener('click', toggleSidebar);
+  document.addEventListener('pointerdown', (e) => { if (narrow() && app.dataset.sidebar === 'open' && !e.target.closest('.sidebar, #toggle-sidebar')) setSidebar(false); });
+  $$('.tree-head').forEach((h) => h.addEventListener('click', () => h.setAttribute('aria-expanded', String(h.getAttribute('aria-expanded') !== 'true'))));
+
+  /* ── 定位条 ── */
+  $$('.minimap > a').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (a.classList.contains('is-unloaded')) { toast('先加载那一轮附近的消息，再跳过去', '长会话分段加载，定位条能跳到还没加载的部分'); return; }
+    $$('.minimap > a').forEach((x) => x.setAttribute('aria-current', String(x === a)));
+    $(a.getAttribute('href')).scrollIntoView({ block: 'start' });
+  }));
+
+  /* ── 项目一页：锚点跟着滚动走 ── */
+  const tabs = $$('.anchors .tab');
+  const markTab = (id) => tabs.forEach((t) => (t.getAttribute('href') === `#${id}` ? t.setAttribute('aria-current', 'location') : t.removeAttribute('aria-current')));
+  const spy = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) markTab(en.target.id); }), { root: $('#project-scroll'), rootMargin: '-64px 0px -70% 0px' });
+  $$('#project-scroll .block[id]').forEach((b) => spy.observe(b));
+  tabs.forEach((t) => t.addEventListener('click', (e) => { e.preventDefault(); $(t.getAttribute('href')).scrollIntoView({ block: 'start' }); markTab(t.getAttribute('href').slice(1)); }));
+
+  /* ── 资料筛选、雷达阅读 ── */
+  $$('[data-filter]').forEach((c) => c.addEventListener('click', () => {
+    $$('[data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+    const f = c.dataset.filter;
+    $$('.masonry > .mat').forEach((m) => { m.hidden = !(f === 'all' || m.dataset.kind === f || (f === 'inbox' && m.hasAttribute('data-inbox'))); });
+  }));
+  $$('#reader-list .reader-item').forEach((it) => it.addEventListener('click', () => {
+    $$('#reader-list .reader-item').forEach((x) => x.setAttribute('aria-current', String(x === it)));
+    it.classList.remove('is-unread');
+    $('#rp-meta').innerHTML = it.querySelector('.reader-meta').innerHTML;
+    $('#rp-title').textContent = it.querySelector('.reader-title').textContent;
+    $('#rp-body').textContent = it.querySelector('.mat-excerpt').textContent;
+  }));
+
+  /* ── 我的工作：顶部输入框 ── */
+  const homeInput = $('#home-input');
+  function homeStart() {
+    const v = homeInput.value.trim();
+    if (!v) { homeInput.focus(); return; }
+    homeInput.value = '';
+    toast('会开一个新会话', `Claude Code · 华东物流 · hd-wms：「${v.slice(0, 18)}」。原型没画新会话页`);
+  }
+  homeInput.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter' && !e.shiftKey && !e.metaKey && !e.ctrlKey) { e.preventDefault(); homeStart(); }
+  });
+  $('#home-send').addEventListener('click', homeStart);
+  $('#home-note').addEventListener('click', () => {
+    const v = homeInput.value.trim();
+    if (!v) { openNote(); return; }
+    homeInput.value = '';
+    const p = panel('随手记 · 存到「待整理」');
+    receiptRow(p, v.slice(0, 28) + (v.length > 28 ? '…' : ''), 'square-pen', OK_PLAN());
+  });
+
+  /* ── ⌘K ── */
+  const cmdk = $('#cmdk');
+  const cmdkInput = $('#cmdk-input');
+  const shown = () => $$('#cmdk-list .menu-item').filter((x) => x.checkVisibility());
+  function filterCmdk() {
+    const q = cmdkInput.value.trim().toLowerCase();
+    $$('#cmdk-list .menu-item').forEach((el) => {
+      el.hidden = !!q && !el.textContent.toLowerCase().includes(q) && !(el.dataset.keys || '').includes(q);
+      el.removeAttribute('data-active');
+    });
+    let label = null;
+    let any = false;
+    for (const el of $$('#cmdk-list > *')) {
+      if (el.classList.contains('menu-label')) { if (label) label.hidden = !any; label = el; any = false; } else if (el.checkVisibility()) any = true;
+    }
+    if (label) label.hidden = !any;
+    const first = shown()[0];
+    if (first) first.setAttribute('data-active', '');
+    $('#cmdk-empty').hidden = !!first;
+  }
+  function openCmdk(q = '') { if (!cmdk.open) cmdk.showModal(); cmdkInput.value = q; filterCmdk(); cmdkInput.focus(); }
+  cmdkInput.addEventListener('input', filterCmdk);
+  cmdkInput.addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    const vis = shown();
+    const cur = vis.findIndex((x) => x.hasAttribute('data-active'));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const next = vis[(cur + (e.key === 'ArrowDown' ? 1 : -1) + vis.length) % vis.length];
+      vis.forEach((x) => x.toggleAttribute('data-active', x === next));
+      if (next) next.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (vis[cur]) vis[cur].click();
+    }
+  });
+  cmdk.addEventListener('click', (e) => { if (e.target === cmdk || e.target.closest('.menu-item')) cmdk.close(); });
+  $('#open-cmdk').addEventListener('click', () => openCmdk());
+
+  /* ── 外观与平台（原型菜单） ── */
+  function setTheme(v) {
+    if (v === 'system') delete root.dataset.theme; else root.dataset.theme = v;
+    $$('[data-theme-set]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.themeSet === v)));
+  }
+  $$('[data-theme-set]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+  $$('[data-platform-set]').forEach((b) => b.addEventListener('click', () => {
+    root.dataset.platform = b.dataset.platformSet;
+    $$('[data-platform-set]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    if (b.dataset.platformSet === 'web') { stopRec(); toast('切到了内部网页', '没有录音录屏；本机会话只能看历史，要在 Mac 上继续'); }
+  }));
+
+  /* ── 统一的点击：跳页、动作、原型里没画的地方 ── */
+  function run(cmd) {
+    if (cmd === 'drop') simulateDrop();
+    else if (cmd === 'rec') (rec ? stopRec() : startRec('audio'));
+    else if (cmd === 'screen') startRec('screen');
+    else if (cmd === 'note') openNote();
+    else if (cmd === 'theme') {
+      const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      setTheme(dark ? 'light' : 'dark');
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-todo], [data-go], [data-run]');
+    if (!el) return;
+    e.preventDefault();
+    if (el.dataset.todo) toast('原型里没画这一步', el.dataset.todo);
+    else if (el.dataset.go) location.hash = `#/${el.dataset.go}`;
+    else if (el.dataset.run) run(el.dataset.run);
+    const pop = el.closest('[popover]');
+    if (pop && !el.closest('.seg')) pop.hidePopover();
+  });
+
+  /* ── 全局快捷键（Mac 上由原生注册成系统级） ── */
+  addEventListener('keydown', (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (!(e.metaKey || e.ctrlKey)) return;
+    if (e.altKey && e.code === 'KeyN') { e.preventDefault(); if (note.hidden) openNote(); else closeNote(); }
+    else if (e.altKey && e.code === 'KeyR') { e.preventDefault(); run('rec'); }
+    else if (e.altKey && e.code === 'KeyS') { e.preventDefault(); startRec('screen'); }
+    else if (e.altKey && e.code === 'KeyM') { e.preventDefault(); markRec(); }
+    else if (e.altKey && e.code === 'KeyI') { e.preventDefault(); toggleInspector(); }
+    else if (!e.altKey && !e.shiftKey && e.code === 'KeyK') { e.preventDefault(); if (cmdk.open) cmdk.close(); else openCmdk(); }
+    else if (!e.altKey && e.code === 'Backslash') { e.preventDefault(); toggleSidebar(); }
+  });
+
+  /* ── 起步 ── */
+  if (matchMedia('(max-width: 1180px)').matches) toggleInspector(false);
+  go(location.hash.startsWith('#/') ? location.hash.slice(2) : 'session');
+  setSession('waiting');
+  requestAnimationFrame(() => { const s = $('#session-scroll'); s.scrollTo({ top: s.scrollHeight, behavior: 'instant' }); });
+})();
+</script>
+</body>
+</html>
