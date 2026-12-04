@@ -34,7 +34,7 @@ type Channel = 'workbench' | 'agentSession' | 'shell';
 interface BridgeRequest { id: string /* UUID */; op: string; expectedActorID?: string; [arg: string]: unknown }
 ```
 
-回复（原生 → 网页）：`window.dispatchEvent(new CustomEvent('fde-<channel>-response', { detail }))`
+回复（原生 → 网页）：`workbench` 使用 `fde-workbench-response`，`agentSession` 使用 `fde-agent-response`。事件名沿用已有客户端，不按通道名拼接；`shell` 独立定义。
 
 ```ts
 type BridgeReply =
@@ -92,7 +92,7 @@ interface SaveReceipt {
 ### 5.2 会话目录
 
 ```ts
-type ToolID = 'claude' | 'codex' | 'antigravity' | 'dsh' | 'pi';
+type ToolID = 'claude' | 'codex' | 'antigravity' | 'dsh' | 'piagent'; // Pi 的既有线协议标识
 type SessionState = 'running' | 'waitingForYou' | 'stopped' | 'ended' | 'disconnected';
 
 interface SessionSummary {
@@ -317,7 +317,15 @@ interface FileToken { token: string; name: string; bytes: number; kind: 'file' |
 
 ## 8. 变更记录
 
+### B0 兼容基线
+
+- 既有 Agent 请求的会话标识为 `conversationID`；后文规划的 `sessionID` 只能作为新增别名，不能替换旧字段。既有 `read` 返回 `conversation`、`messages`、`attachments`，分页能力以追加字段或新操作提供。
+- `capabilities` 目前按单个 `tool` 查询，`list` 返回 `{ items }`；B0 保留这些返回形状。计划中的能力字段在实际服务完成后才对外声明。
+- `historyRead`、`personas`、`persona`、`newWindow` 也是既有操作，机器合同必须覆盖。`capturePromptClaim` 已有实现，B1 将补持久化而非删除旧操作。
+- Windows 可检查 API/事件/原生桥合同；文档解析的开发子进程必须有资源限制能力，否则明确返回 `unavailable`，不能静默降级为无限制解析。生产仍要求无网络容器。
+
 | 日期 | 版本 | 改了什么 | 谁 |
 |---|---|---|---|
 | 2026-12-03 | 草案 | 首次写下合同；桥封包、错误码、状态词表、操作清单 | Claude |
+| 2026-12-03 | B0 兼容基线 | 校准响应事件名、Pi 标识、会话字段及既有返回；明确 Windows 合同检查与解析能力边界 | GPT |
 | （B0 完成时） | 桥 v1.1 冻结 | `contracts/bridge/v1` 落地；`bootstrap` 加 `bridgeVersion`、`capabilities`；回复加 `errorCode`、`retryable` | GPT |

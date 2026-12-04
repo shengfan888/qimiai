@@ -68,8 +68,17 @@ jobs:
   mac-core:
     runs-on: macos-15
     timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Verify the pinned Swift toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          test -d "$DEVELOPER_DIR"
       - name: Compile generated API and core safety scenarios
         working-directory: apps/mac
-        run: zsh Scripts/test.sh
+        run: |
+          swift build
+          zsh Scripts/test.sh

@@ -1,5 +1,6 @@
 import argparse
 import json
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -17,8 +18,9 @@ def event_schema():
 
 def check_typescript(spec):
     """Compile field probes against the actual generated paths, using the locked local compiler."""
-    compiler = ROOT / "contracts/typescript/node_modules/.bin/tsc"
-    if not compiler.exists():
+    compiler = ROOT / "contracts/typescript/node_modules/typescript/bin/tsc"
+    node = shutil.which("node")
+    if not compiler.exists() or node is None:
         raise SystemExit("TypeScript compiler missing: run npm ci in contracts/typescript")
     probes = ['import type { paths } from "../contracts/typescript/schema";',
         'type Assert<T extends true> = T;',
@@ -40,11 +42,13 @@ def check_typescript(spec):
                 probes.extend([f'type Response{number} = {response_type};',
                     f'type Typed{number} = Assert<IsAny<Response{number}> extends false ? true : false>;',
                     f'type Fields{number} = Assert<({keys}) extends Keys<Response{number}> ? true : false>;'])
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".ts", prefix="contract-probe-", dir=ROOT / "tests") as probe:
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".ts", prefix="contract-probe-", dir=ROOT / "tests", delete=False) as probe:
         probe.write("\n".join(probes) + "\n")
-        probe.flush()
-        subprocess.run([str(compiler), "--noEmit", "--strict", "--skipLibCheck", "--lib", "ES2022,DOM", probe.name],
+    try:
+        subprocess.run([node, str(compiler), "--noEmit", "--strict", "--skipLibCheck", "--lib", "ES2022,DOM", probe.name],
                        cwd=ROOT, check=True)
+    finally:
+        Path(probe.name).unlink(missing_ok=True)
     print(f"Generated TypeScript exposes declared business fields for {number} JSON responses")
 
 
@@ -55,10 +59,10 @@ def export(check=False, typescript=False):
         path = ROOT / "contracts" / name
         content = json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         if check:
-            if not path.exists() or path.read_text() != content:
+            if not path.exists() or path.read_text(encoding="utf-8") != content:
                 raise SystemExit(f"Contract drift: run make contracts ({name})")
         else:
-            path.write_text(content)
+            path.write_text(content, encoding="utf-8", newline="\n")
     if typescript:
         check_typescript(spec)
     print(("API and event contracts are consistent" if check else "API and event contracts exported") + f" ({evidence})")

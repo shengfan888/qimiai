@@ -23,6 +23,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:access_ownership]
@@ -47,6 +49,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:audit_ownership]
@@ -71,6 +75,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:notifications_ownership]
@@ -95,6 +101,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:processing_ownership]
@@ -119,6 +127,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:projects_ownership]
@@ -143,6 +153,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:requirements_ownership]
@@ -167,6 +179,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:delivery_ownership]
@@ -191,6 +205,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:conversations_ownership]
@@ -215,6 +231,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:assets_ownership]
@@ -239,6 +257,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:sync_ownership]
@@ -263,6 +283,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:capture_ownership]
@@ -287,6 +309,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:inbox_ownership]
@@ -311,6 +335,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:ingestion_ownership]
@@ -335,6 +361,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:search_ownership]
@@ -359,6 +387,8 @@ forbidden_modules =
     fde.execution.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:execution_ownership]
@@ -383,6 +413,8 @@ forbidden_modules =
     fde.search.models
     fde.model_gateway.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:model_gateway_ownership]
@@ -407,6 +439,8 @@ forbidden_modules =
     fde.search.models
     fde.execution.models
     fde.plugins.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:plugins_ownership]
@@ -431,6 +465,8 @@ forbidden_modules =
     fde.search.models
     fde.execution.models
     fde.model_gateway.models
+    fde.personas.models
+    fde.radar.models
 allow_indirect_imports = True
 
 [importlinter:contract:radar_ownership]
@@ -457,4 +493,57 @@ forbidden_modules =
     fde.model_gateway.models
     fde.plugins.models
     fde.personas.models
+allow_indirect_imports = True
+
+[importlinter:contract:materials_ownership]
+name = materials accesses other domains only through services
+type = forbidden
+source_modules = fde.materials
+forbidden_modules =
+    fde.access.models
+    fde.assets.models
+    fde.audit.models
+    fde.capture.models
+    fde.conversations.models
+    fde.delivery.models
+    fde.execution.models
+    fde.identity.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.model_gateway.models
+    fde.notifications.models
+    fde.personas.models
+    fde.plugins.models
+    fde.processing.models
+    fde.projects.models
+    fde.radar.models
+    fde.requirements.models
+    fde.search.models
+    fde.sync.models
+allow_indirect_imports = True
+
+[importlinter:contract:personas_ownership]
+name = personas accesses other domains only through services
+type = forbidden
+source_modules = fde.personas
+forbidden_modules =
+    fde.access.models
+    fde.assets.models
+    fde.audit.models
+    fde.capture.models
+    fde.conversations.models
+    fde.delivery.models
+    fde.execution.models
+    fde.identity.models
+    fde.inbox.models
+    fde.ingestion.models
+    fde.model_gateway.models
+    fde.notifications.models
+    fde.plugins.models
+    fde.processing.models
+    fde.projects.models
+    fde.radar.models
+    fde.requirements.models
+    fde.search.models
+    fde.sync.models
 allow_indirect_imports = True

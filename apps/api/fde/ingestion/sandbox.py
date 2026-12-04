@@ -1,6 +1,5 @@
 import json
 import os
-import resource
 import shutil
 import subprocess
 import sys
@@ -10,8 +9,15 @@ from pathlib import Path
 
 from fde.core.config import settings
 
+try:
+    import resource
+except ModuleNotFoundError:
+    resource = None
+
 
 def _development_limits():
+    if resource is None:
+        raise RuntimeError("Development parser resource limits are unavailable")
     resource.setrlimit(resource.RLIMIT_CPU, (30, 30))
     resource.setrlimit(resource.RLIMIT_FSIZE, (2 * 1024**2, 2 * 1024**2))
     resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
@@ -28,6 +34,9 @@ def _run(data: bytes, filename: str, *, script="parser.py", arguments=None, outp
     mode = getattr(settings, "parser_mode", "docker")
     if mode not in {"docker", "subprocess"}:
         return {"status": "unavailable", "spans": [], "error": "parser_not_configured"}
+    if mode == "subprocess" and resource is None:
+        return {"status": "unavailable", "spans": [], "error": "parser_resource_limits_unavailable",
+                "warnings": [{"code": "original_retained"}]}
     if mode == "docker" and not shutil.which("docker"):
         return {"status": "unavailable", "spans": [], "error": "isolated_parser_container_unavailable"}
     suffix = Path(filename).suffix.lower()
